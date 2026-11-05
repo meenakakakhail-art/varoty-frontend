@@ -1111,5 +1111,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-#   v a r o t y - f r o n t e n d  
- 
