@@ -4,24 +4,24 @@ const columns = [
   {
     title: "Shop",
     links: [
-      { label: "All Fragrances",      to: "/shop" },
+      { label: "All Fragrances", to: "/shop" },
       { label: "Signature Collection", to: "/#most-wanted" },
-      { label: "Custom Fragrance",             to: "/wishlist" },
+      { label: "Custom Fragrance", to: "/wishlist" },
     ],
   },
   {
     title: "About",
     links: [
-      { label: "Our Story",  to: "/about" },
+      { label: "Our Story", to: "/about" },
       { label: "Contact Us", to: "/contact" },
     ],
   },
   {
     title: "Customer Care",
     links: [
-      { label: "My Account",     to: "/account" },
+      { label: "My Account", to: "/account" },
       { label: "Order Tracking", to: "/contact" },
-      { label: "VAROTY Policy",  to: "/#policy" },
+      { label: "VAROTY Policy", to: "/#policy" },
     ],
   },
 ];
@@ -82,12 +82,6 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 text-white/40 md:flex-row">
           <span className="label">© {new Date().getFullYear()} VAROTY</span>
-          <Link
-            to="/admin"
-            className="label text-white/30 hover:text-champagne transition-colors text-[10px] tracking-widest uppercase"
-          >
-            Staff Portal
-          </Link>
           <span className="label">BASED IN KARACHI</span>
         </div>
       </div>

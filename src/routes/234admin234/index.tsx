@@ -28,7 +28,7 @@ import { toast } from "sonner";
 
 import { AdminDashboardSkeleton } from "@/components/shared/Skeleton";
 
-export const Route = createFileRoute("/admin/")({
+export const Route = createFileRoute("/234admin234/")({
   head: () => ({
     meta: [{ title: "VAROTY — Executive Dashboard" }],
   }),
@@ -160,7 +160,7 @@ function AdminDashboardOverview() {
 
               <div className="space-y-2.5">
                 <Link
-                  to="/admin/products/add"
+                  to="/234admin234/products/add"
                   className="w-full flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 transition-all text-white group"
                 >
                   <div className="flex items-center gap-3">
@@ -176,7 +176,7 @@ function AdminDashboardOverview() {
                 </Link>
 
                 <Link
-                  to="/admin/coupons"
+                  to="/234admin234/coupons"
                   className="w-full flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/30 hover:bg-white/[0.08] transition-all text-white group"
                 >
                   <div className="flex items-center gap-3">
@@ -192,7 +192,7 @@ function AdminDashboardOverview() {
                 </Link>
 
                 <Link
-                  to="/admin/orders"
+                  to="/234admin234/orders"
                   className="w-full flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/30 hover:bg-white/[0.08] transition-all text-white group"
                 >
                   <div className="flex items-center gap-3">
@@ -228,7 +228,7 @@ function AdminDashboardOverview() {
             </div>
 
             <Link
-              to="/admin/orders"
+              to="/234admin234/orders"
               className="text-xs font-mono text-[#D4AF37] hover:underline flex items-center gap-1"
             >
               <span>View All Orders ({stats?.totalOrders || 0})</span>

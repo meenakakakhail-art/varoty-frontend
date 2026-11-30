@@ -5,7 +5,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { getAdminProductById } from "@/lib/admin.functions";
 import { Loader2, AlertCircle } from "lucide-react";
 
-export const Route = createFileRoute("/admin/products/edit/$id")({
+export const Route = createFileRoute("/234admin234/products/edit/$id")({
   head: () => ({
     meta: [{ title: "Edit Fragrance — VAROTY Admin" }],
   }),
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/products/edit/$id")({
 });
 
 function EditProductPage() {
-  const { id } = useParams({ from: "/admin/products/edit/$id" });
+  const { id } = useParams({ from: "/234admin234/products/edit/$id" });
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +53,7 @@ function EditProductPage() {
             <AlertCircle className="w-10 h-10 text-rose-400 mx-auto" />
             <p className="text-sm text-white font-medium">{error}</p>
             <a
-              href="/admin/products"
+              href="/234admin234/products"
               className="inline-block px-4 py-2 rounded-xl bg-white/10 text-white text-xs"
             >
               Back to Products

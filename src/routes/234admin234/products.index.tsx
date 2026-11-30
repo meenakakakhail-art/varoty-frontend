@@ -18,7 +18,7 @@ import { toast } from "sonner";
 
 import { AdminProductsSkeleton } from "@/components/shared/Skeleton";
 
-export const Route = createFileRoute("/admin/products/")({
+export const Route = createFileRoute("/234admin234/products/")({
   head: () => ({
     meta: [{ title: "Product Inventory & Catalog — VAROTY Admin" }],
   }),
@@ -90,7 +90,7 @@ function AdminProductsPage() {
         actions={
           statusFilter !== "draft" && statusFilter !== "archived" ? (
             <Link
-              to="/admin/products/add"
+              to="/234admin234/products/add"
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8972E] text-black font-semibold text-xs tracking-wider uppercase flex items-center gap-2 hover:opacity-90 transition-all shadow-[0_0_15px_rgba(212,175,55,0.2)]"
             >
               <Plus className="w-4 h-4" />
@@ -161,7 +161,7 @@ function AdminProductsPage() {
               </div>
               {statusFilter !== "draft" && statusFilter !== "archived" && (
                 <Link
-                  to="/admin/products/add"
+                  to="/234admin234/products/add"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D4AF37] text-black font-semibold text-xs uppercase tracking-wider"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -277,7 +277,7 @@ function AdminProductsPage() {
                             </a>
 
                             <Link
-                              to="/admin/products/edit/$id"
+                              to="/234admin234/products/edit/$id"
                               params={{ id: p.id }}
                               title="Edit Details"
                               className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/5 transition-colors"

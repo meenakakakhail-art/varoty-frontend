@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ProductForm } from "@/components/admin/ProductForm";
 
-export const Route = createFileRoute("/admin/products/add")({
+export const Route = createFileRoute("/234admin234/products/add")({
   head: () => ({
     meta: [{ title: "Create New Fragrance — VAROTY Admin" }],
   }),

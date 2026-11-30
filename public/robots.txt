@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /234admin234
+Disallow: /admin

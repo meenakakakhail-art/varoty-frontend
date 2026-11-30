@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/shared/ErrorState";
 import { Package, AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/inventory")({
+export const Route = createFileRoute("/234admin234/inventory")({
   head: () => ({
     meta: [{ title: "VAROTY — Inventory Management" }],
   }),
@@ -162,7 +162,7 @@ function InventoryPage() {
               icon={Package}
               title="No products found"
               description="Add products to your catalogue to track inventory levels."
-              actions={[{ label: "Add Product", to: "/admin/products/add" }]}
+              actions={[{ label: "Add Product", to: "/234admin234/products/add" }]}
             />
           )}
 
@@ -227,7 +227,7 @@ function InventoryPage() {
         {!loading && !error && products.length > 0 && (
           <p className="text-xs text-white/25 font-mono text-center pb-4">
             Stock quantities are managed on the{" "}
-            <a href="/admin/products" className="text-[#D4AF37]/50 hover:text-[#D4AF37] underline underline-offset-2">
+            <a href="/234admin234/products" className="text-[#D4AF37]/50 hover:text-[#D4AF37] underline underline-offset-2">
               Products
             </a>{" "}
             page. Low stock threshold: ≤ 5 units.

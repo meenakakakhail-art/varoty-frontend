@@ -169,7 +169,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
         toast.success(`Product "${name}" created successfully`);
       }
 
-      router.navigate({ to: "/admin/products" });
+      router.navigate({ to: "/234admin234/products" });
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Failed to save product");
@@ -184,7 +184,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 z-20 py-4 bg-[#0a0a0c]/90 backdrop-blur-md border-b border-white/10">
         <button
           type="button"
-          onClick={() => router.navigate({ to: "/admin/products" })}
+          onClick={() => router.navigate({ to: "/234admin234/products" })}
           className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/60 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -194,7 +194,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => router.navigate({ to: "/admin/products" })}
+            onClick={() => router.navigate({ to: "/234admin234/products" })}
             className="px-4 py-2.5 rounded-xl border border-white/10 text-white/70 hover:text-white hover:bg-white/5 text-xs font-medium transition-colors"
           >
             Cancel

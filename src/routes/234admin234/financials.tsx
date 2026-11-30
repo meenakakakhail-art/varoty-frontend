@@ -67,7 +67,7 @@ import {
 
 import { AdminFinancialsSkeleton } from "@/components/shared/Skeleton";
 
-export const Route = createFileRoute("/admin/financials")({
+export const Route = createFileRoute("/234admin234/financials")({
   head: () => ({
     meta: [{ title: "Financial & Product Analytics — VAROTY Admin" }],
   }),
@@ -205,7 +205,7 @@ function AdminFinancialsPage() {
         setAuthError("Your admin session has expired or is unauthorized.");
         toast.error("Admin session expired. Please sign in again.");
         setTimeout(() => {
-          navigate({ to: "/admin/login" });
+          navigate({ to: "/234admin234/login" });
         }, 1500);
         return;
       }
@@ -243,7 +243,7 @@ function AdminFinancialsPage() {
     } catch (err: any) {
       if (err.message?.includes("401") || err.message?.includes("expired")) {
         toast.error("Admin session expired. Please sign in again.");
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/234admin234/login" });
         return;
       }
       toast.error(err.message || "Failed to delete transaction");
@@ -388,7 +388,7 @@ function AdminFinancialsPage() {
             </button>
 
             <Link
-              to="/admin/forecasting"
+              to="/234admin234/forecasting"
               className="px-3.5 py-2.5 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] font-medium text-xs flex items-center gap-2 hover:bg-[#D4AF37]/20 transition-all shadow-[0_0_15px_rgba(212,175,55,0.1)]"
             >
               <TrendingUp className="w-4 h-4" />
@@ -963,7 +963,7 @@ function AdminFinancialsPage() {
                   </p>
                 </div>
                 <button
-                  onClick={() => navigate({ to: "/admin/login" })}
+                  onClick={() => navigate({ to: "/234admin234/login" })}
                   className="px-4 py-2.5 rounded-xl bg-[#D4AF37] text-black text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-2"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />

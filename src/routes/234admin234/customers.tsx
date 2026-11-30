@@ -16,7 +16,7 @@ import {
 import { formatPrice } from "@/lib/products";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/customers")({
+export const Route = createFileRoute("/234admin234/customers")({
   head: () => ({
     meta: [{ title: "Clients & Customer Directory — VAROTY Admin" }],
   }),

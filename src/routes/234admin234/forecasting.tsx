@@ -35,7 +35,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-export const Route = createFileRoute("/admin/forecasting")({
+export const Route = createFileRoute("/234admin234/forecasting")({
   head: () => ({
     meta: [{ title: "Business Forecasting & Intelligence — VAROTY Admin" }],
   }),

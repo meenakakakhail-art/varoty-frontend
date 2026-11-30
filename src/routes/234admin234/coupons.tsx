@@ -21,7 +21,7 @@ import { toast } from "sonner";
 
 import { AdminCouponsSkeleton } from "@/components/shared/Skeleton";
 
-export const Route = createFileRoute("/admin/coupons")({
+export const Route = createFileRoute("/234admin234/coupons")({
   head: () => ({
     meta: [{ title: "Promotions & Discount Codes — VAROTY Admin" }],
   }),

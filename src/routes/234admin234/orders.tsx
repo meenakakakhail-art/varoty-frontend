@@ -24,7 +24,7 @@ import { toast } from "sonner";
 
 import { AdminOrdersSkeleton } from "@/components/shared/Skeleton";
 
-export const Route = createFileRoute("/admin/orders")({
+export const Route = createFileRoute("/234admin234/orders")({
   head: () => ({
     meta: [{ title: "Orders Management & Fulfillment — VAROTY Admin" }],
   }),

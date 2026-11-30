@@ -32,10 +32,9 @@ export async function verifyAdminStatus(): Promise<{ isAdmin: boolean; email?: s
       return { isAdmin: false };
     }
 
-    // 1. Check user metadata & app metadata first
-    const userMeta = user.user_metadata as Record<string, unknown> | undefined;
+    // 1. Only trust server-controlled app_metadata (never user_metadata, which is client-editable)
     const appMeta = user.app_metadata as Record<string, unknown> | undefined;
-    if (userMeta?.['role'] === 'admin' || appMeta?.['role'] === 'admin') {
+    if (appMeta?.['role'] === 'admin') {
       return { isAdmin: true, email: user.email ?? null, userId: user.id };
     }
 
@@ -54,35 +53,8 @@ export async function verifyAdminStatus(): Promise<{ isAdmin: boolean; email?: s
           userId: user.id,
         };
       }
-
-      // If user_id didn't match, check by email
-      if (user.email) {
-        const { data: profileByEmail } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("email", user.email)
-          .maybeSingle();
-
-        if (profileByEmail && profileByEmail.role === "admin") {
-          return {
-            isAdmin: true,
-            email: user.email ?? null,
-            userId: user.id,
-          };
-        }
-      }
     } catch (dbErr) {
       console.warn("Profiles table check notice:", dbErr);
-    }
-
-    // 3. Email fallback consistent with middleware
-    const isEmailAdmin = user.email && (user.email.toLowerCase().includes('admin') || user.email.toLowerCase().startsWith('admin@'));
-    if (isEmailAdmin) {
-      return {
-        isAdmin: true,
-        email: user.email ?? null,
-        userId: user.id,
-      };
     }
 
     return {

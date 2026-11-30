@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/234admin234")({
   head: () => ({
     meta: [
       { title: "VAROTY — Staff Portal & Control Console" },
@@ -41,22 +41,22 @@ export const Route = createFileRoute("/admin")({
 });
 
 const ADMIN_NAV_ITEMS = [
-  { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
-  { label: "Orders", to: "/admin/orders", icon: ShoppingBag },
-  { label: "Catalogue", to: "/admin/products", icon: Package },
-  { label: "Inventory", to: "/admin/inventory", icon: Boxes },
-  { label: "Financials", to: "/admin/financials", icon: BarChart3 },
-  { label: "Forecasting", to: "/admin/forecasting", icon: TrendingUp },
-  { label: "Coupons", to: "/admin/coupons", icon: Tag },
-  { label: "Customers", to: "/admin/customers", icon: Users },
-  { label: "Settings", to: "/admin/settings", icon: Settings },
+  { label: "Dashboard", to: "/234admin234", icon: LayoutDashboard },
+  { label: "Orders", to: "/234admin234/orders", icon: ShoppingBag },
+  { label: "Catalogue", to: "/234admin234/products", icon: Package },
+  { label: "Inventory", to: "/234admin234/inventory", icon: Boxes },
+  { label: "Financials", to: "/234admin234/financials", icon: BarChart3 },
+  { label: "Forecasting", to: "/234admin234/forecasting", icon: TrendingUp },
+  { label: "Coupons", to: "/234admin234/coupons", icon: Tag },
+  { label: "Customers", to: "/234admin234/customers", icon: Users },
+  { label: "Settings", to: "/234admin234/settings", icon: Settings },
 ];
 
 const FINANCIAL_SUB_ITEMS = [
-  { label: "Financial Overview", to: "/admin/financials", tab: "dashboard", icon: BarChart3 },
-  { label: "Product Profitability", to: "/admin/financials", tab: "products", icon: Package },
-  { label: "AI Assistant", to: "/admin/financials", tab: "assistant", icon: Sparkles },
-  { label: "Ledger", to: "/admin/financials", tab: "transactions", icon: Receipt },
+  { label: "Financial Overview", to: "/234admin234/financials", tab: "dashboard", icon: BarChart3 },
+  { label: "Product Profitability", to: "/234admin234/financials", tab: "products", icon: Package },
+  { label: "AI Assistant", to: "/234admin234/financials", tab: "assistant", icon: Sparkles },
+  { label: "Ledger", to: "/234admin234/financials", tab: "transactions", icon: Receipt },
 ];
 
 function AdminLayout() {
@@ -70,7 +70,7 @@ function AdminLayout() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [showMoreNav, setShowMoreNav] = useState(false);
 
-  const isLoginPage = location.pathname === "/admin/login" || location.pathname === "/admin/login/";
+  const isLoginPage = location.pathname === "/234admin234/login" || location.pathname === "/234admin234/login/";
 
   // Primary top 5 pages and secondary remaining pages
   const primaryNavItems = ADMIN_NAV_ITEMS.slice(0, 5);
@@ -82,7 +82,7 @@ function AdminLayout() {
 
   const isNavExpanded = showMoreNav || isSecondaryActive;
 
-  const isFinancialsActive = location.pathname.startsWith("/admin/financials");
+  const isFinancialsActive = location.pathname.startsWith("/234admin234/financials");
 
   // Reactively derive current tab from TanStack Router state so the
   // sub-sidebar highlight updates immediately on every navigation.
@@ -154,7 +154,7 @@ function AdminLayout() {
         if (mounted) {
           setIsAdmin(false);
           setCheckingAuth(false);
-          navigate({ to: "/admin/login" });
+          navigate({ to: "/234admin234/login" });
         }
         return;
       }
@@ -172,7 +172,7 @@ function AdminLayout() {
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session && !isLoginPage) {
         setIsAdmin(false);
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/234admin234/login" });
       } else if (session) {
         checkAuth();
       }
@@ -189,7 +189,7 @@ function AdminLayout() {
       closeMobileMenu();
       await supabase.auth.signOut();
       toast.success("Signed out of staff portal");
-      navigate({ to: "/admin/login" });
+      navigate({ to: "/234admin234/login" });
     } catch (e: any) {
       toast.error(e?.message || "Failed to sign out");
     }
@@ -238,7 +238,7 @@ function AdminLayout() {
 
           <div className="pt-2 flex flex-col gap-3">
             <button
-              onClick={() => navigate({ to: "/admin/login" })}
+              onClick={() => navigate({ to: "/234admin234/login" })}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8972E] text-black font-semibold text-xs tracking-wider uppercase flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
             >
               <span>Switch Admin Account</span>
@@ -299,8 +299,8 @@ function AdminLayout() {
               {/* Primary 5 Pages */}
               {primaryNavItems.map((item) => {
                 const isActive =
-                  item.to === "/admin"
-                    ? location.pathname === "/admin" || location.pathname === "/admin/"
+                  item.to === "/234admin234"
+                    ? location.pathname === "/234admin234" || location.pathname === "/234admin234/"
                     : location.pathname.startsWith(item.to);
                 const Icon = item.icon;
 
@@ -423,7 +423,7 @@ function AdminLayout() {
             <div className="rounded-full bg-[#141416]/95 backdrop-blur-2xl p-1 md:p-1.5 flex flex-col items-center gap-1.5 shadow-[0_10px_35px_rgba(0,0,0,0.9),0_0_18px_rgba(193,149,82,0.18)] border border-[#C19552]/40">
               {FINANCIAL_SUB_ITEMS.map((sub) => {
                 const isSubActive =
-                  location.pathname.startsWith("/admin/financials") &&
+                  location.pathname.startsWith("/234admin234/financials") &&
                   (currentTab === sub.tab || (!currentTab && sub.tab === "dashboard"));
 
                 const Icon = sub.icon;
@@ -525,8 +525,8 @@ function AdminLayout() {
                 {ADMIN_NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
                   const isActive =
-                    item.to === "/admin"
-                      ? location.pathname === "/admin" || location.pathname === "/admin/"
+                    item.to === "/234admin234"
+                      ? location.pathname === "/234admin234" || location.pathname === "/234admin234/"
                       : location.pathname.startsWith(item.to);
 
                   return (

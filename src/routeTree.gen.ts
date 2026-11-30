@@ -10,33 +10,38 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as R234admin234RouteImport } from './routes/234admin234'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as WishlistRouteImport } from './routes/wishlist'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminCouponsRouteImport } from './routes/admin/coupons'
-import { Route as AdminCustomersRouteImport } from './routes/admin/customers'
-import { Route as AdminFinancialsRouteImport } from './routes/admin/financials'
-import { Route as AdminForecastingRouteImport } from './routes/admin/forecasting'
-import { Route as AdminInventoryRouteImport } from './routes/admin/inventory'
-import { Route as AdminLoginRouteImport } from './routes/admin/login'
-import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
-import { Route as AdminProductsRouteImport } from './routes/admin/products'
-import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as R234admin234IndexRouteImport } from './routes/234admin234/index'
+import { Route as R234admin234CouponsRouteImport } from './routes/234admin234/coupons'
+import { Route as R234admin234CustomersRouteImport } from './routes/234admin234/customers'
+import { Route as R234admin234FinancialsRouteImport } from './routes/234admin234/financials'
+import { Route as R234admin234ForecastingRouteImport } from './routes/234admin234/forecasting'
+import { Route as R234admin234InventoryRouteImport } from './routes/234admin234/inventory'
+import { Route as R234admin234LoginRouteImport } from './routes/234admin234/login'
+import { Route as R234admin234OrdersRouteImport } from './routes/234admin234/orders'
+import { Route as R234admin234ProductsRouteImport } from './routes/234admin234/products'
+import { Route as R234admin234SettingsRouteImport } from './routes/234admin234/settings'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
-import { Route as AdminProductsIndexRouteImport } from './routes/admin/products.index'
-import { Route as AdminProductsAddRouteImport } from './routes/admin/products.add'
-import { Route as AdminProductsEditIdRouteImport } from './routes/admin/products.edit.$id'
+import { Route as R234admin234ProductsIndexRouteImport } from './routes/234admin234/products.index'
+import { Route as R234admin234ProductsAddRouteImport } from './routes/234admin234/products.add'
+import { Route as R234admin234ProductsEditIdRouteImport } from './routes/234admin234/products.edit.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R234admin234Route = R234admin234RouteImport.update({
+  id: '/234admin234',
+  path: '/234admin234',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -47,11 +52,6 @@ const AboutRoute = AboutRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -84,102 +84,104 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
+const R234admin234IndexRoute = R234admin234IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminCouponsRoute = AdminCouponsRouteImport.update({
+const R234admin234CouponsRoute = R234admin234CouponsRouteImport.update({
   id: '/coupons',
   path: '/coupons',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminCustomersRoute = AdminCustomersRouteImport.update({
+const R234admin234CustomersRoute = R234admin234CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminFinancialsRoute = AdminFinancialsRouteImport.update({
+const R234admin234FinancialsRoute = R234admin234FinancialsRouteImport.update({
   id: '/financials',
   path: '/financials',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminForecastingRoute = AdminForecastingRouteImport.update({
+const R234admin234ForecastingRoute = R234admin234ForecastingRouteImport.update({
   id: '/forecasting',
   path: '/forecasting',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminInventoryRoute = AdminInventoryRouteImport.update({
+const R234admin234InventoryRoute = R234admin234InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
+const R234admin234LoginRoute = R234admin234LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminOrdersRoute = AdminOrdersRouteImport.update({
+const R234admin234OrdersRoute = R234admin234OrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminProductsRoute = AdminProductsRouteImport.update({
+const R234admin234ProductsRoute = R234admin234ProductsRouteImport.update({
   id: '/products',
   path: '/products',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
+const R234admin234SettingsRoute = R234admin234SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => R234admin234Route,
 } as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminProductsRoute,
-} as any)
-const AdminProductsAddRoute = AdminProductsAddRouteImport.update({
+const R234admin234ProductsIndexRoute =
+  R234admin234ProductsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => R234admin234ProductsRoute,
+  } as any)
+const R234admin234ProductsAddRoute = R234admin234ProductsAddRouteImport.update({
   id: '/add',
   path: '/add',
-  getParentRoute: () => AdminProductsRoute,
+  getParentRoute: () => R234admin234ProductsRoute,
 } as any)
-const AdminProductsEditIdRoute = AdminProductsEditIdRouteImport.update({
-  id: '/edit/$id',
-  path: '/edit/$id',
-  getParentRoute: () => AdminProductsRoute,
-} as any)
+const R234admin234ProductsEditIdRoute =
+  R234admin234ProductsEditIdRouteImport.update({
+    id: '/edit/$id',
+    path: '/edit/$id',
+    getParentRoute: () => R234admin234ProductsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/234admin234': typeof R234admin234RouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
-  '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/customers': typeof AdminCustomersRoute
-  '/admin/financials': typeof AdminFinancialsRoute
-  '/admin/forecasting': typeof AdminForecastingRoute
-  '/admin/inventory': typeof AdminInventoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/products': typeof AdminProductsRouteWithChildren
-  '/admin/settings': typeof AdminSettingsRoute
+  '/234admin234/coupons': typeof R234admin234CouponsRoute
+  '/234admin234/customers': typeof R234admin234CustomersRoute
+  '/234admin234/financials': typeof R234admin234FinancialsRoute
+  '/234admin234/forecasting': typeof R234admin234ForecastingRoute
+  '/234admin234/inventory': typeof R234admin234InventoryRoute
+  '/234admin234/login': typeof R234admin234LoginRoute
+  '/234admin234/orders': typeof R234admin234OrdersRoute
+  '/234admin234/products': typeof R234admin234ProductsRouteWithChildren
+  '/234admin234/settings': typeof R234admin234SettingsRoute
   '/product/$slug': typeof ProductSlugRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/products/add': typeof AdminProductsAddRoute
-  '/admin/products/': typeof AdminProductsIndexRoute
-  '/admin/products/edit/$id': typeof AdminProductsEditIdRoute
+  '/234admin234/': typeof R234admin234IndexRoute
+  '/234admin234/products/add': typeof R234admin234ProductsAddRoute
+  '/234admin234/products/': typeof R234admin234ProductsIndexRoute
+  '/234admin234/products/edit/$id': typeof R234admin234ProductsEditIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -191,74 +193,74 @@ export interface FileRoutesByTo {
   '/order-confirmation': typeof OrderConfirmationRoute
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
-  '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/customers': typeof AdminCustomersRoute
-  '/admin/financials': typeof AdminFinancialsRoute
-  '/admin/forecasting': typeof AdminForecastingRoute
-  '/admin/inventory': typeof AdminInventoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/settings': typeof AdminSettingsRoute
+  '/234admin234/coupons': typeof R234admin234CouponsRoute
+  '/234admin234/customers': typeof R234admin234CustomersRoute
+  '/234admin234/financials': typeof R234admin234FinancialsRoute
+  '/234admin234/forecasting': typeof R234admin234ForecastingRoute
+  '/234admin234/inventory': typeof R234admin234InventoryRoute
+  '/234admin234/login': typeof R234admin234LoginRoute
+  '/234admin234/orders': typeof R234admin234OrdersRoute
+  '/234admin234/settings': typeof R234admin234SettingsRoute
   '/product/$slug': typeof ProductSlugRoute
-  '/admin': typeof AdminIndexRoute
-  '/admin/products/add': typeof AdminProductsAddRoute
-  '/admin/products': typeof AdminProductsIndexRoute
-  '/admin/products/edit/$id': typeof AdminProductsEditIdRoute
+  '/234admin234': typeof R234admin234IndexRoute
+  '/234admin234/products/add': typeof R234admin234ProductsAddRoute
+  '/234admin234/products': typeof R234admin234ProductsIndexRoute
+  '/234admin234/products/edit/$id': typeof R234admin234ProductsEditIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/234admin234': typeof R234admin234RouteWithChildren
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/order-confirmation': typeof OrderConfirmationRoute
   '/shop': typeof ShopRoute
   '/wishlist': typeof WishlistRoute
-  '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/customers': typeof AdminCustomersRoute
-  '/admin/financials': typeof AdminFinancialsRoute
-  '/admin/forecasting': typeof AdminForecastingRoute
-  '/admin/inventory': typeof AdminInventoryRoute
-  '/admin/login': typeof AdminLoginRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/products': typeof AdminProductsRouteWithChildren
-  '/admin/settings': typeof AdminSettingsRoute
+  '/234admin234/coupons': typeof R234admin234CouponsRoute
+  '/234admin234/customers': typeof R234admin234CustomersRoute
+  '/234admin234/financials': typeof R234admin234FinancialsRoute
+  '/234admin234/forecasting': typeof R234admin234ForecastingRoute
+  '/234admin234/inventory': typeof R234admin234InventoryRoute
+  '/234admin234/login': typeof R234admin234LoginRoute
+  '/234admin234/orders': typeof R234admin234OrdersRoute
+  '/234admin234/products': typeof R234admin234ProductsRouteWithChildren
+  '/234admin234/settings': typeof R234admin234SettingsRoute
   '/product/$slug': typeof ProductSlugRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/products/add': typeof AdminProductsAddRoute
-  '/admin/products/': typeof AdminProductsIndexRoute
-  '/admin/products/edit/$id': typeof AdminProductsEditIdRoute
+  '/234admin234/': typeof R234admin234IndexRoute
+  '/234admin234/products/add': typeof R234admin234ProductsAddRoute
+  '/234admin234/products/': typeof R234admin234ProductsIndexRoute
+  '/234admin234/products/edit/$id': typeof R234admin234ProductsEditIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/234admin234'
     | '/about'
     | '/account'
-    | '/admin'
     | '/cart'
     | '/checkout'
     | '/contact'
     | '/order-confirmation'
     | '/shop'
     | '/wishlist'
-    | '/admin/coupons'
-    | '/admin/customers'
-    | '/admin/financials'
-    | '/admin/forecasting'
-    | '/admin/inventory'
-    | '/admin/login'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/settings'
+    | '/234admin234/coupons'
+    | '/234admin234/customers'
+    | '/234admin234/financials'
+    | '/234admin234/forecasting'
+    | '/234admin234/inventory'
+    | '/234admin234/login'
+    | '/234admin234/orders'
+    | '/234admin234/products'
+    | '/234admin234/settings'
     | '/product/$slug'
-    | '/admin/'
-    | '/admin/products/add'
-    | '/admin/products/'
-    | '/admin/products/edit/$id'
+    | '/234admin234/'
+    | '/234admin234/products/add'
+    | '/234admin234/products/'
+    | '/234admin234/products/edit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -270,52 +272,52 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/shop'
     | '/wishlist'
-    | '/admin/coupons'
-    | '/admin/customers'
-    | '/admin/financials'
-    | '/admin/forecasting'
-    | '/admin/inventory'
-    | '/admin/login'
-    | '/admin/orders'
-    | '/admin/settings'
+    | '/234admin234/coupons'
+    | '/234admin234/customers'
+    | '/234admin234/financials'
+    | '/234admin234/forecasting'
+    | '/234admin234/inventory'
+    | '/234admin234/login'
+    | '/234admin234/orders'
+    | '/234admin234/settings'
     | '/product/$slug'
-    | '/admin'
-    | '/admin/products/add'
-    | '/admin/products'
-    | '/admin/products/edit/$id'
+    | '/234admin234'
+    | '/234admin234/products/add'
+    | '/234admin234/products'
+    | '/234admin234/products/edit/$id'
   id:
     | '__root__'
     | '/'
+    | '/234admin234'
     | '/about'
     | '/account'
-    | '/admin'
     | '/cart'
     | '/checkout'
     | '/contact'
     | '/order-confirmation'
     | '/shop'
     | '/wishlist'
-    | '/admin/coupons'
-    | '/admin/customers'
-    | '/admin/financials'
-    | '/admin/forecasting'
-    | '/admin/inventory'
-    | '/admin/login'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/settings'
+    | '/234admin234/coupons'
+    | '/234admin234/customers'
+    | '/234admin234/financials'
+    | '/234admin234/forecasting'
+    | '/234admin234/inventory'
+    | '/234admin234/login'
+    | '/234admin234/orders'
+    | '/234admin234/products'
+    | '/234admin234/settings'
     | '/product/$slug'
-    | '/admin/'
-    | '/admin/products/add'
-    | '/admin/products/'
-    | '/admin/products/edit/$id'
+    | '/234admin234/'
+    | '/234admin234/products/add'
+    | '/234admin234/products/'
+    | '/234admin234/products/edit/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  R234admin234Route: typeof R234admin234RouteWithChildren
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
@@ -334,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/234admin234': {
+      id: '/234admin234'
+      path: '/234admin234'
+      fullPath: '/234admin234'
+      preLoaderRoute: typeof R234admin234RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -346,13 +355,6 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -397,75 +399,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
+    '/234admin234/': {
+      id: '/234admin234/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/'
+      preLoaderRoute: typeof R234admin234IndexRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/coupons': {
-      id: '/admin/coupons'
+    '/234admin234/coupons': {
+      id: '/234admin234/coupons'
       path: '/coupons'
-      fullPath: '/admin/coupons'
-      preLoaderRoute: typeof AdminCouponsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/coupons'
+      preLoaderRoute: typeof R234admin234CouponsRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/customers': {
-      id: '/admin/customers'
+    '/234admin234/customers': {
+      id: '/234admin234/customers'
       path: '/customers'
-      fullPath: '/admin/customers'
-      preLoaderRoute: typeof AdminCustomersRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/customers'
+      preLoaderRoute: typeof R234admin234CustomersRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/financials': {
-      id: '/admin/financials'
+    '/234admin234/financials': {
+      id: '/234admin234/financials'
       path: '/financials'
-      fullPath: '/admin/financials'
-      preLoaderRoute: typeof AdminFinancialsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/financials'
+      preLoaderRoute: typeof R234admin234FinancialsRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/forecasting': {
-      id: '/admin/forecasting'
+    '/234admin234/forecasting': {
+      id: '/234admin234/forecasting'
       path: '/forecasting'
-      fullPath: '/admin/forecasting'
-      preLoaderRoute: typeof AdminForecastingRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/forecasting'
+      preLoaderRoute: typeof R234admin234ForecastingRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/inventory': {
-      id: '/admin/inventory'
+    '/234admin234/inventory': {
+      id: '/234admin234/inventory'
       path: '/inventory'
-      fullPath: '/admin/inventory'
-      preLoaderRoute: typeof AdminInventoryRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/inventory'
+      preLoaderRoute: typeof R234admin234InventoryRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/login': {
-      id: '/admin/login'
+    '/234admin234/login': {
+      id: '/234admin234/login'
       path: '/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/login'
+      preLoaderRoute: typeof R234admin234LoginRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/orders': {
-      id: '/admin/orders'
+    '/234admin234/orders': {
+      id: '/234admin234/orders'
       path: '/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AdminOrdersRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/orders'
+      preLoaderRoute: typeof R234admin234OrdersRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/products': {
-      id: '/admin/products'
+    '/234admin234/products': {
+      id: '/234admin234/products'
       path: '/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AdminProductsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/products'
+      preLoaderRoute: typeof R234admin234ProductsRouteImport
+      parentRoute: typeof R234admin234Route
     }
-    '/admin/settings': {
-      id: '/admin/settings'
+    '/234admin234/settings': {
+      id: '/234admin234/settings'
       path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/234admin234/settings'
+      preLoaderRoute: typeof R234admin234SettingsRouteImport
+      parentRoute: typeof R234admin234Route
     }
     '/product/$slug': {
       id: '/product/$slug'
@@ -474,79 +476,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/products/': {
-      id: '/admin/products/'
+    '/234admin234/products/': {
+      id: '/234admin234/products/'
       path: '/'
-      fullPath: '/admin/products/'
-      preLoaderRoute: typeof AdminProductsIndexRouteImport
-      parentRoute: typeof AdminProductsRoute
+      fullPath: '/234admin234/products/'
+      preLoaderRoute: typeof R234admin234ProductsIndexRouteImport
+      parentRoute: typeof R234admin234ProductsRoute
     }
-    '/admin/products/add': {
-      id: '/admin/products/add'
+    '/234admin234/products/add': {
+      id: '/234admin234/products/add'
       path: '/add'
-      fullPath: '/admin/products/add'
-      preLoaderRoute: typeof AdminProductsAddRouteImport
-      parentRoute: typeof AdminProductsRoute
+      fullPath: '/234admin234/products/add'
+      preLoaderRoute: typeof R234admin234ProductsAddRouteImport
+      parentRoute: typeof R234admin234ProductsRoute
     }
-    '/admin/products/edit/$id': {
-      id: '/admin/products/edit/$id'
+    '/234admin234/products/edit/$id': {
+      id: '/234admin234/products/edit/$id'
       path: '/edit/$id'
-      fullPath: '/admin/products/edit/$id'
-      preLoaderRoute: typeof AdminProductsEditIdRouteImport
-      parentRoute: typeof AdminProductsRoute
+      fullPath: '/234admin234/products/edit/$id'
+      preLoaderRoute: typeof R234admin234ProductsEditIdRouteImport
+      parentRoute: typeof R234admin234ProductsRoute
     }
   }
 }
 
-interface AdminProductsRouteChildren {
-  AdminProductsAddRoute: typeof AdminProductsAddRoute
-  AdminProductsIndexRoute: typeof AdminProductsIndexRoute
-  AdminProductsEditIdRoute: typeof AdminProductsEditIdRoute
+interface R234admin234ProductsRouteChildren {
+  R234admin234ProductsAddRoute: typeof R234admin234ProductsAddRoute
+  R234admin234ProductsIndexRoute: typeof R234admin234ProductsIndexRoute
+  R234admin234ProductsEditIdRoute: typeof R234admin234ProductsEditIdRoute
 }
 
-const AdminProductsRouteChildren: AdminProductsRouteChildren = {
-  AdminProductsAddRoute: AdminProductsAddRoute,
-  AdminProductsIndexRoute: AdminProductsIndexRoute,
-  AdminProductsEditIdRoute: AdminProductsEditIdRoute,
+const R234admin234ProductsRouteChildren: R234admin234ProductsRouteChildren = {
+  R234admin234ProductsAddRoute: R234admin234ProductsAddRoute,
+  R234admin234ProductsIndexRoute: R234admin234ProductsIndexRoute,
+  R234admin234ProductsEditIdRoute: R234admin234ProductsEditIdRoute,
 }
 
-const AdminProductsRouteWithChildren = AdminProductsRoute._addFileChildren(
-  AdminProductsRouteChildren,
+const R234admin234ProductsRouteWithChildren =
+  R234admin234ProductsRoute._addFileChildren(R234admin234ProductsRouteChildren)
+
+interface R234admin234RouteChildren {
+  R234admin234CouponsRoute: typeof R234admin234CouponsRoute
+  R234admin234CustomersRoute: typeof R234admin234CustomersRoute
+  R234admin234FinancialsRoute: typeof R234admin234FinancialsRoute
+  R234admin234ForecastingRoute: typeof R234admin234ForecastingRoute
+  R234admin234InventoryRoute: typeof R234admin234InventoryRoute
+  R234admin234LoginRoute: typeof R234admin234LoginRoute
+  R234admin234OrdersRoute: typeof R234admin234OrdersRoute
+  R234admin234ProductsRoute: typeof R234admin234ProductsRouteWithChildren
+  R234admin234SettingsRoute: typeof R234admin234SettingsRoute
+  R234admin234IndexRoute: typeof R234admin234IndexRoute
+}
+
+const R234admin234RouteChildren: R234admin234RouteChildren = {
+  R234admin234CouponsRoute: R234admin234CouponsRoute,
+  R234admin234CustomersRoute: R234admin234CustomersRoute,
+  R234admin234FinancialsRoute: R234admin234FinancialsRoute,
+  R234admin234ForecastingRoute: R234admin234ForecastingRoute,
+  R234admin234InventoryRoute: R234admin234InventoryRoute,
+  R234admin234LoginRoute: R234admin234LoginRoute,
+  R234admin234OrdersRoute: R234admin234OrdersRoute,
+  R234admin234ProductsRoute: R234admin234ProductsRouteWithChildren,
+  R234admin234SettingsRoute: R234admin234SettingsRoute,
+  R234admin234IndexRoute: R234admin234IndexRoute,
+}
+
+const R234admin234RouteWithChildren = R234admin234Route._addFileChildren(
+  R234admin234RouteChildren,
 )
-
-interface AdminRouteChildren {
-  AdminCouponsRoute: typeof AdminCouponsRoute
-  AdminCustomersRoute: typeof AdminCustomersRoute
-  AdminFinancialsRoute: typeof AdminFinancialsRoute
-  AdminForecastingRoute: typeof AdminForecastingRoute
-  AdminInventoryRoute: typeof AdminInventoryRoute
-  AdminLoginRoute: typeof AdminLoginRoute
-  AdminOrdersRoute: typeof AdminOrdersRoute
-  AdminProductsRoute: typeof AdminProductsRouteWithChildren
-  AdminSettingsRoute: typeof AdminSettingsRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminCouponsRoute: AdminCouponsRoute,
-  AdminCustomersRoute: AdminCustomersRoute,
-  AdminFinancialsRoute: AdminFinancialsRoute,
-  AdminForecastingRoute: AdminForecastingRoute,
-  AdminInventoryRoute: AdminInventoryRoute,
-  AdminLoginRoute: AdminLoginRoute,
-  AdminOrdersRoute: AdminOrdersRoute,
-  AdminProductsRoute: AdminProductsRouteWithChildren,
-  AdminSettingsRoute: AdminSettingsRoute,
-  AdminIndexRoute: AdminIndexRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  R234admin234Route: R234admin234RouteWithChildren,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AdminRoute: AdminRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,

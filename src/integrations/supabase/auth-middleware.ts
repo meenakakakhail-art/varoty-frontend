@@ -23,8 +23,37 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
     }
 
     headers.set('apikey', supabaseKey);
-    return fetch(input, { ...init, headers });
+    const signal = init?.signal ?? (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(8000) : undefined);
+    return fetch(input, { ...init, headers, ...(signal ? { signal } : {}) });
   };
+}
+
+type AdminCacheEntry = {
+  userId: string;
+  userEmail: string | undefined;
+  expiresAt: number;
+};
+
+const ADMIN_CACHE_TTL_MS = 30_000;
+const ADMIN_CACHE_MAX_SIZE = 200;
+const adminAuthCache = new Map<string, AdminCacheEntry>();
+
+async function hashToken(token: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const data = new TextEncoder().encode(token);
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return token.slice(-32);
+}
+
+function getJwtExpiryMs(token: string): number {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : Date.now() + ADMIN_CACHE_TTL_MS;
+  } catch {
+    return Date.now() + ADMIN_CACHE_TTL_MS;
+  }
 }
 
 export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
@@ -149,6 +178,19 @@ export const requireAdminAuth = createMiddleware({ type: 'function' }).server(
       }
     );
 
+    const tokenHash = await hashToken(token);
+    const cached = adminAuthCache.get(tokenHash);
+    if (cached && cached.expiresAt > Date.now()) {
+      return next({
+        context: {
+          supabase,
+          userId: cached.userId,
+          userEmail: cached.userEmail,
+          role: 'admin' as const,
+        },
+      });
+    }
+
     // Verify token validity
     const { data: userData, error: userError } = await supabase.auth.getUser(token);
     let user = userData?.user;
@@ -191,17 +233,26 @@ export const requireAdminAuth = createMiddleware({ type: 'function' }).server(
       console.warn('Profiles role query notice in middleware:', err);
     }
 
-    const metadata = user.user_metadata as Record<string, unknown> | undefined;
+    // Only trust server-controlled app_metadata or RLS-protected profiles.role
+    // (never user_metadata, which is client-editable, and never email substrings)
     const appMetadata = user.app_metadata as Record<string, unknown> | undefined;
-    const roleFromMeta = metadata ? metadata['role'] : undefined;
     const roleFromAppMeta = appMetadata ? appMetadata['role'] : undefined;
-    const isEmailAdmin = user.email && (user.email.toLowerCase().includes('admin') || user.email.toLowerCase().startsWith('admin@'));
 
-    const isAdmin = roleFromProfile === 'admin' || roleFromMeta === 'admin' || roleFromAppMeta === 'admin' || Boolean(isEmailAdmin);
+    const isAdmin = roleFromProfile === 'admin' || roleFromAppMeta === 'admin';
 
     if (!isAdmin) {
       throw new Error('403 Forbidden: You do not have administrative privileges to perform this action.');
     }
+
+    if (adminAuthCache.size >= ADMIN_CACHE_MAX_SIZE) {
+      const oldestKey = adminAuthCache.keys().next().value;
+      if (oldestKey) adminAuthCache.delete(oldestKey);
+    }
+    adminAuthCache.set(tokenHash, {
+      userId: user.id,
+      userEmail: user.email,
+      expiresAt: Math.min(Date.now() + ADMIN_CACHE_TTL_MS, getJwtExpiryMs(token)),
+    });
 
     return next({
       context: {

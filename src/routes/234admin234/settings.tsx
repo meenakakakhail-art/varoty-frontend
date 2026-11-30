@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/settings")({
+export const Route = createFileRoute("/234admin234/settings")({
   head: () => ({
     meta: [{ title: "System & Security Settings — VAROTY Admin" }],
   }),
