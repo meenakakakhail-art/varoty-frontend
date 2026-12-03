@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { getAdminProducts, deleteAdminProduct } from "@/lib/admin.functions";
+import { notifyProductsUpdated } from "@/lib/products";
 import { 
   Package, 
   Plus, 
@@ -64,6 +65,7 @@ function AdminProductsPage() {
       await deleteAdminProduct({ data: id });
       toast.success(`Product "${name}" deleted`);
       setProducts((prev) => prev.filter((p) => p.id !== id));
+      notifyProductsUpdated();
     } catch (err: any) {
       toast.error(err.message || "Failed to delete product");
     } finally {

@@ -14,7 +14,7 @@ import {
   Loader2
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatPrice } from "@/lib/products";
+import { formatPrice, notifyProductsUpdated } from "@/lib/products";
 import { createAdminProduct, updateAdminProduct, type ProductFormInput } from "@/lib/admin.functions";
 
 interface ProductFormProps {
@@ -134,6 +134,8 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
       const heart = heartNotesInput.split(",").map((s) => s.trim()).filter(Boolean);
       const base = baseNotesInput.split(",").map((s) => s.trim()).filter(Boolean);
 
+      const allSizesSoldOut = sizes.length > 0 && sizes.every((s) => Boolean(s.soldOut));
+
       const payload: ProductFormInput = {
         id: initialData?.id,
         name: name.trim(),
@@ -154,7 +156,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
         status,
         best_seller: bestSeller,
         new_arrival: newArrival,
-        sold_out: soldOut,
+        sold_out: Number(stock) <= 0 || allSizesSoldOut,
         image_url: imageUrl || null,
         gallery: [],
         sizes,
@@ -169,6 +171,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
         toast.success(`Product "${name}" created successfully`);
       }
 
+      notifyProductsUpdated();
       router.navigate({ to: "/234admin234/products" });
     } catch (err: any) {
       console.error(err);
@@ -562,16 +565,6 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
                   className="w-4 h-4 rounded border-white/20 bg-black text-[#D4AF37] focus:ring-0"
                 />
               </label>
-
-              <label className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/[0.07] transition-colors">
-                <span className="text-xs font-medium text-rose-400">Mark as Sold Out</span>
-                <input
-                  type="checkbox"
-                  checked={soldOut}
-                  onChange={(e) => setSoldOut(e.target.checked)}
-                  className="w-4 h-4 rounded border-white/20 bg-black text-rose-500 focus:ring-0"
-                />
-              </label>
             </div>
           </div>
 
@@ -612,7 +605,7 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase text-white/70">Available Stock Units</label>
+              <label className="text-xs font-mono uppercase text-white/70">Available Stock Bottles</label>
               <input
                 type="number"
                 min={0}

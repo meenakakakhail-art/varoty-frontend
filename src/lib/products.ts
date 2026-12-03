@@ -88,7 +88,6 @@ export const products: Product[] = [
       heart: ["Lavender", "Ambroxan", "Vetiver"],
       base: ["Patchouli", "Labdanum", "Star Anise", "Elemi"],
     },
-    bestSeller: true,
   },
   {
     slug: "brownleather",
@@ -114,7 +113,6 @@ export const products: Product[] = [
       heart: ["Leather", "Incense", "Jasmine"],
       base: ["Amber", "Musk", "Styrax"],
     },
-    bestSeller: true,
   },
   {
     slug: "grace",
@@ -165,7 +163,6 @@ export const products: Product[] = [
       heart: ["Peony", "Lotus", "Magnolia"],
       base: ["Musk", "Amber", "Mahogany"],
     },
-    bestSeller: true,
   },
   {
     slug: "cowboy",
@@ -320,6 +317,20 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
 }
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
+
+export function notifyProductsUpdated() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("varoty:products-updated"));
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const ch = new BroadcastChannel("varoty-products");
+      ch.postMessage({ type: "updated", ts: Date.now() });
+      ch.close();
+    } catch {
+      // Ignore BroadcastChannel errors
+    }
+  }
+}
 
 export const families: string[] = Array.from(
   new Set(products.map((p) => p.family.split(" · ")[0])),

@@ -3,12 +3,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useShop } from "@/lib/shop-store";
-import { products, formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 
 const popular = ["Oud", "Rose", "Amber", "Vanilla", "Woody"];
 
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen } = useShop();
+  const { products } = useProducts();
   const [q, setQ] = useState("");
 
   const results = useMemo(() => {
@@ -20,7 +22,7 @@ export function SearchOverlay() {
         .toLowerCase()
         .includes(term),
     );
-  }, [q]);
+  }, [q, products]);
 
   return (
     <AnimatePresence>

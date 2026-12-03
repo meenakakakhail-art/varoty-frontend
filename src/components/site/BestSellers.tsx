@@ -1,12 +1,15 @@
-import { products } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 import { ProductCard } from "./ProductCard";
 import { Reveal } from "./Reveal";
 
 export function BestSellers() {
-  const targetSlugs = ["brownleather", "crystal", "vivid", "darknight"];
-  const best = targetSlugs
-    .map((slug) => products.find((p) => p.slug === slug))
-    .filter((p): p is typeof products[number] => p !== undefined);
+  const { products } = useProducts();
+  const best = products.filter((p) => p.bestSeller === true);
+
+  if (best.length === 0) {
+    return null;
+  }
+
   return (
     <section id="best-sellers" className="bg-white py-16 sm:py-28 md:py-36">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">

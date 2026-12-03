@@ -5,8 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { TableSkeleton } from "@/components/shared/TableSkeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
-import { Package, AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
+import { Package, AlertTriangle, CheckCircle2, RefreshCw, Save, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { updateAdminProductStock } from "@/lib/admin.functions";
+import { notifyProductsUpdated } from "@/lib/products";
 
 export const Route = createFileRoute("/234admin234/inventory")({
   head: () => ({
@@ -20,16 +22,24 @@ type InventoryProduct = {
   name: string;
   slug: string;
   stock: number | null;
+  sold_out: boolean | null;
+  sizes: { ml: number; price: number; soldOut?: boolean }[] | null;
   status: string | null;
   price: number;
   category: string | null;
   gender: string | null;
 };
 
-function getStockStatus(stock: number | null) {
-  if (stock === null || stock === undefined) return "unknown";
-  if (stock === 0) return "out";
-  if (stock <= 5) return "low";
+function isProductSoldOut(p: InventoryProduct): boolean {
+  const allSizesSoldOut =
+    Array.isArray(p.sizes) && p.sizes.length > 0 && p.sizes.every((s) => Boolean(s.soldOut));
+  return Boolean(p.sold_out) || p.stock === 0 || allSizesSoldOut;
+}
+
+function getStockStatus(p: InventoryProduct) {
+  if (isProductSoldOut(p)) return "out";
+  if (p.stock === null || p.stock === undefined) return "unknown";
+  if (p.stock <= 5) return "low";
   return "ok";
 }
 
@@ -53,29 +63,88 @@ function InventoryPage() {
   const [products, setProducts] = useState<InventoryProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [draftStock, setDraftStock] = useState<Record<string, number>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const { data, error: dbError } = await supabase
         .from("products")
-        .select("id, name, slug, stock, status, price, category, gender")
+        .select("id, name, slug, stock, sold_out, sizes, status, price, category, gender")
         .order("name", { ascending: true });
 
       if (dbError) throw dbError;
-      setProducts((data as InventoryProduct[]) ?? []);
+      const list = (data as InventoryProduct[]) ?? [];
+      setProducts(list);
+      const drafts: Record<string, number> = {};
+      for (const item of list) {
+        drafts[item.id] = item.stock ?? 0;
+      }
+      setDraftStock(drafts);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to load inventory";
       setError(msg);
-      toast.error("Failed to load inventory data");
+      if (!silent) toast.error("Failed to load inventory data");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
+    }
+  };
+
+  const handleSaveStock = async (product: InventoryProduct) => {
+    const nextStock = Math.max(0, Math.floor(Number(draftStock[product.id] ?? 0)));
+    setSavingId(product.id);
+    try {
+      await updateAdminProductStock({ data: { id: product.id, stock: nextStock } });
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id ? { ...p, stock: nextStock, sold_out: nextStock <= 0 } : p,
+        ),
+      );
+      notifyProductsUpdated();
+      toast.success(`Updated "${product.name}" stock to ${nextStock} bottle(s)`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to update stock";
+      toast.error(msg);
+    } finally {
+      setSavingId(null);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
+
+    const channelName = `admin:inventory-live-${Math.random().toString(36).slice(2, 10)}`;
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        () => {
+          load(true);
+        },
+      )
+      .subscribe();
+
+    const onLocalUpdate = () => load(true);
+    window.addEventListener("varoty:products-updated", onLocalUpdate);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        bc = new BroadcastChannel("varoty-products");
+        bc.onmessage = () => load(true);
+      } catch {
+        // Ignore BroadcastChannel errors
+      }
+    }
+
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener("varoty:products-updated", onLocalUpdate);
+      bc?.close();
+    };
   }, []);
 
   if (loading) {
@@ -83,9 +152,9 @@ function InventoryPage() {
   }
 
   // Inventory summary counts
-  const outOfStock = products.filter((p) => getStockStatus(p.stock) === "out").length;
-  const lowStock   = products.filter((p) => getStockStatus(p.stock) === "low").length;
-  const inStock    = products.filter((p) => getStockStatus(p.stock) === "ok").length;
+  const outOfStock = products.filter((p) => getStockStatus(p) === "out").length;
+  const lowStock   = products.filter((p) => getStockStatus(p) === "low").length;
+  const inStock    = products.filter((p) => getStockStatus(p) === "ok").length;
 
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#070709]">
@@ -94,7 +163,7 @@ function InventoryPage() {
         subtitle="Monitor stock levels across your fragrance catalogue"
         actions={
           <button
-            onClick={load}
+            onClick={() => load(false)}
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-medium tracking-wider transition-colors disabled:opacity-50"
           >
@@ -152,7 +221,7 @@ function InventoryPage() {
             <ErrorState
               title="Could not load inventory"
               message="There was a problem fetching product stock data. Try refreshing."
-              onRetry={load}
+              onRetry={() => load(false)}
             />
           )}
 
@@ -178,13 +247,23 @@ function InventoryPage() {
                     <th className="text-left px-6 py-3 font-medium">Product</th>
                     <th className="text-left px-4 py-3 font-medium">Category</th>
                     <th className="text-left px-4 py-3 font-medium">Gender</th>
-                    <th className="text-right px-4 py-3 font-medium">Stock</th>
+                    <th className="text-right px-4 py-3 font-medium">Available Bottles</th>
                     <th className="text-right px-6 py-3 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {products.map((p) => {
-                    const stockStatus = getStockStatus(p.stock);
+                    const stockStatus = getStockStatus(p);
+                    const hasPartialOutOfStockSize =
+                      Array.isArray(p.sizes) &&
+                      p.sizes.some((s) => Boolean(s.soldOut)) &&
+                      stockStatus !== "out";
+                    const statusLabel =
+                      stockStatus === "out"
+                        ? p.sold_out && (p.stock ?? 0) > 0
+                          ? "Sold Out"
+                          : "Out of Stock"
+                        : STATUS_LABELS[stockStatus];
                     return (
                       <tr
                         key={p.id}
@@ -201,18 +280,46 @@ function InventoryPage() {
                         <td className="px-4 py-4 text-white/50 capitalize">{p.category ?? "—"}</td>
                         <td className="px-4 py-4 text-white/50 capitalize">{p.gender ?? "—"}</td>
                         <td className="px-4 py-4 text-right">
-                          <span className={`font-mono font-semibold ${
-                            stockStatus === "out" ? "text-rose-400" :
-                            stockStatus === "low" ? "text-amber-400" :
-                            stockStatus === "ok"  ? "text-emerald-400" : "text-white/30"
-                          }`}>
-                            {p.stock ?? "N/A"}
-                          </span>
+                          <div className="inline-flex items-center gap-2 justify-end">
+                            <input
+                              type="number"
+                              min={0}
+                              aria-label={`Available bottles for ${p.name}`}
+                              value={draftStock[p.id] ?? p.stock ?? 0}
+                              onChange={(e) =>
+                                setDraftStock((prev) => ({
+                                  ...prev,
+                                  [p.id]: Math.max(0, Number(e.target.value)),
+                                }))
+                              }
+                              className={`w-20 bg-black/40 border border-white/15 rounded-lg px-2.5 py-1 text-right font-mono font-semibold text-sm focus:outline-none focus:border-[#D4AF37] ${
+                                stockStatus === "out" ? "text-rose-400" :
+                                stockStatus === "low" ? "text-amber-400" :
+                                stockStatus === "ok"  ? "text-emerald-400" : "text-white/70"
+                              }`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveStock(p)}
+                              disabled={savingId === p.id || (draftStock[p.id] ?? p.stock ?? 0) === (p.stock ?? 0)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37]/25 text-xs font-mono disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            >
+                              {savingId === p.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                              <span>Save</span>
+                            </button>
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider border ${STATUS_STYLES[stockStatus]}`}>
-                            {STATUS_LABELS[stockStatus]}
-                          </span>
+                          <div className="inline-flex flex-col items-end gap-1">
+                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider border ${STATUS_STYLES[stockStatus]}`}>
+                              {statusLabel}
+                            </span>
+                            {hasPartialOutOfStockSize && (
+                              <span className="text-[10px] font-mono text-amber-400">
+                                Size(s) out of stock
+                              </span>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );

@@ -5,8 +5,12 @@ import { useShop } from "@/lib/shop-store";
 import { cn } from "@/lib/utils";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
-  const { addToCart } = useShop();
-  const soldOut = product.sizes.every((s) => s.soldOut);
+  const { addToCart, getRemainingStock } = useShop();
+  const remainingStock = getRemainingStock(product.slug);
+  const soldOut =
+    (product.stock != null && product.stock <= 0) ||
+    remainingStock <= 0 ||
+    product.sizes.every((s) => s.soldOut);
   const displayImage = cardImages[product.slug] || product.image;
 
   return (

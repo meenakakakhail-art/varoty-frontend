@@ -50,9 +50,26 @@ function AdminSettingsPage() {
 
     setUpdatingPassword(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      // Ensure active session is fresh before updating password in Supabase Auth DB
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        const { error: refreshErr } = await supabase.auth.refreshSession();
+        if (refreshErr) {
+          throw new Error("Session expired. Please sign in again before changing your password.");
+        }
+      }
+
+      const { data, error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      toast.success("Admin password updated successfully");
+      if (!data?.user) {
+        throw new Error("Password update did not return an updated user record.");
+      }
+
+      // Refresh session so the updated credentials are immediately active at runtime
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      setCurrentUser(refreshed?.user ?? data.user);
+
+      toast.success("Admin password saved to database and active immediately");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: any) {

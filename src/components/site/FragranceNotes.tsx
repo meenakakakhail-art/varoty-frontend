@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Bottle3D } from "./Bottle3D";
-import { products } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import brownleather from "@/assets/brownleather.png";
@@ -23,6 +23,7 @@ const compositionImages: Record<string, string> = {
 };
 
 export function FragranceNotes() {
+  const { products } = useProducts();
   const [productIndex, setProductIndex] = useState(0);
   const [active, setActive] = useState<number | null>(null);
 

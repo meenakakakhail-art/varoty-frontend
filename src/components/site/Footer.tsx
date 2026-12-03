@@ -5,7 +5,6 @@ const columns = [
     title: "Shop",
     links: [
       { label: "All Fragrances", to: "/shop" },
-      { label: "Signature Collection", to: "/#most-wanted" },
       { label: "Custom Fragrance", to: "/wishlist" },
     ],
   },

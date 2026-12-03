@@ -5,7 +5,7 @@ import { useShop } from "@/lib/shop-store";
 import { formatPrice } from "@/lib/products";
 
 export function CartDrawer() {
-  const { cartOpen, setCartOpen, lines, subtotal, setQty, removeLine, justAdded } = useShop();
+  const { cartOpen, setCartOpen, lines, subtotal, setQty, removeLine, justAdded, getRemainingStock } = useShop();
 
   return (
     <AnimatePresence>
@@ -99,7 +99,8 @@ export function CartDrawer() {
                         <span className="w-8 text-center text-xs">{line.qty}</span>
                         <button
                           aria-label="Increase quantity"
-                          className="px-2.5 py-1.5 hover:text-gold"
+                          disabled={getRemainingStock(product.slug) <= 0}
+                          className="px-2.5 py-1.5 hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed"
                           onClick={() => setQty(line.slug, line.size, line.qty + 1)}
                         >
                           <Plus className="h-3 w-3" />

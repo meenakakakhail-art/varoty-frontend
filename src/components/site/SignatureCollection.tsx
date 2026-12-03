@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { products, formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 import { Reveal, RevealLines } from "./Reveal";
 import { MagneticButton } from "./MagneticButton";
 
-const featured = [products[0], products[2], products[3]].filter(
-  (p): p is (typeof products)[number] => p !== undefined,
-);
 const offsets = ["lg:mt-0", "lg:mt-20", "lg:mt-10"];
 
 export function SignatureCollection() {
+  const { products } = useProducts();
+  const featured = [products[0], products[2], products[3]].filter(
+    (p): p is (typeof products)[number] => p !== undefined,
+  );
   return (
     <section className="relative bg-white py-16 sm:py-28 md:py-40">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">

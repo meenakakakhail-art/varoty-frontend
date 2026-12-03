@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { products, formatPrice } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 
 export function ProductExplorer() {
+  const { products } = useProducts();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], ["2%", "-78%"]);

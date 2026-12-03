@@ -17,11 +17,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import {
-  dispatchOrderWhatsAppNotification,
-  STORE_OWNER_DISPLAY_PHONE,
-  STORE_OWNER_WHATSAPP,
-} from "@/lib/whatsapp-service";
+import { placeOrder } from "@/lib/orders.functions";
+import { STORE_OWNER_DISPLAY_PHONE } from "@/lib/whatsapp-service";
 import { CheckoutPageSkeleton } from "@/components/shared/Skeleton";
 
 export const Route = createFileRoute("/checkout")({
@@ -104,10 +101,6 @@ function CheckoutPage() {
 
   // Success modal state
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [whatsAppLinks, setWhatsAppLinks] = useState<{
-    ownerUrl: string;
-    customerUrl: string;
-  } | null>(null);
   const [placedOrder, setPlacedOrder] = useState<{
     orderNumber: string;
     fullName: string;
@@ -368,46 +361,38 @@ function CheckoutPage() {
         }
       }
 
-      // 2. Dispatch Automated WhatsApp Notification to Store Owner (+923160232011) & Customer
-      const whatsAppData = {
-        orderNumber,
-        orderDate: orderDateFormatted,
-        fullName: form.fullName.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim() || null,
-        address: form.address.trim(),
-        city: form.city.trim(),
-        province: form.province || undefined,
-        nearbySign: form.nearbySign.trim() || null,
-        notes: form.notes.trim() || null,
-        items: lines.map((l) => ({
-          name: l.product.name,
-          size: l.line.size,
-          qty: l.line.qty,
-          price: l.price,
-          total: l.price * l.line.qty,
-        })),
-        subtotal: subtotal - discountValue,
-        discount: discountValue,
-        couponCode: couponApplied?.code || null,
-        codFee: COD_FEE,
-        total,
-        paymentMethod: "Cash on Delivery (COD)",
-      };
-
+      // 2. Automatically dispatch order confirmation to Admin WhatsApp (+92 316 0232011) via server
       try {
-        const waRes = await dispatchOrderWhatsAppNotification(whatsAppData);
-        setWhatsAppLinks({
-          ownerUrl: waRes.ownerUrl,
-          customerUrl: waRes.customerUrl,
+        await placeOrder({
+          data: {
+            orderNumber,
+            orderDate: orderDateFormatted,
+            orderStatus: "Pending",
+            fullName: form.fullName.trim(),
+            phone: form.phone.trim(),
+            email: form.email.trim() || null,
+            address: form.address.trim(),
+            city: form.city.trim(),
+            province: form.province || null,
+            nearbySign: form.nearbySign.trim() || null,
+            notes: form.notes.trim() || null,
+            items: lines.map((l) => ({
+              name: l.product.name,
+              size: l.line.size,
+              qty: l.line.qty,
+              price: l.price,
+              total: l.price * l.line.qty,
+            })),
+            subtotal: subtotal - discountValue,
+            discount: discountValue,
+            couponCode: couponApplied?.code || null,
+            codFee: COD_FEE,
+            total,
+            paymentMethod: "Cash on Delivery (COD)",
+          },
         });
-
-        // Automatically trigger WhatsApp notification to the store owner (+923160232011)
-        if (typeof window !== "undefined") {
-          window.open(waRes.ownerUrl, "_blank", "noopener,noreferrer");
-        }
       } catch (waErr) {
-        console.error("WhatsApp notification dispatch notice:", waErr);
+        console.error("Automated admin notification dispatch notice:", waErr);
       }
 
       // 3. Set placed order data for popup modal
@@ -806,7 +791,7 @@ function CheckoutPage() {
             </div>
 
             <p className="mt-2 text-sm text-white/70 leading-relaxed max-w-md mx-auto">
-              Your order is confirmed and complete details have been sent to our store manager on WhatsApp at <strong className="text-champagne font-mono">{STORE_OWNER_DISPLAY_PHONE}</strong>.
+              Your order is confirmed. Complete order details have been sent to our store manager and to your WhatsApp ({placedOrder?.phone}) from <strong className="text-champagne font-mono">{STORE_OWNER_DISPLAY_PHONE}</strong>.
             </p>
 
             {placedOrder && (
@@ -833,33 +818,6 @@ function CheckoutPage() {
                     {formatPrice(placedOrder.total)}
                   </span>
                 </div>
-              </div>
-            )}
-
-            {/* WhatsApp Direct Action Buttons */}
-            {whatsAppLinks && (
-              <div className="mt-5 flex flex-col gap-2.5">
-                <a
-                  href={whatsAppLinks.ownerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-emerald-950/40 hover:from-emerald-500 hover:to-emerald-400 transition-all cursor-pointer"
-                >
-                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.99.54 1.777.818 2.795.818 3.179 0 5.765-2.586 5.765-5.766.001-3.18-2.584-5.765-5.764-5.765zm3.383 8.163c-.144.404-.737.74-1.026.786-.282.046-.649.066-1.054-.065-.257-.083-.585-.195-1.012-.38-1.782-.773-2.935-2.576-3.024-2.695-.089-.119-.724-.962-.724-1.835 0-.873.458-1.303.621-1.479.163-.176.356-.22.474-.22.119 0 .237.001.341.006.109.005.253-.041.396.301.148.356.505 1.233.549 1.322.044.089.074.193.015.311-.059.119-.089.193-.178.297-.089.104-.187.232-.267.311-.089.089-.182.186-.078.364.104.178.461.761.99 1.233.681.609 1.256.797 1.434.886.178.089.282.074.386-.045.104-.119.445-.519.564-.697.119-.178.237-.148.396-.089.158.059 1.008.475 1.181.564.173.089.287.133.331.208.044.074.044.43-.1 0.834zM12 2C6.477 2 2 6.477 2 12c0 1.891.526 3.66 1.438 5.176L2 22l4.982-1.396C8.423 21.493 10.155 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.25c-1.63 0-3.149-.475-4.43-1.29l-.317-.203-2.955.828.835-2.884-.216-.339C4.062 14.975 3.562 13.538 3.562 12c0-4.652 3.785-8.438 8.438-8.438 4.652 0 8.438 3.785 8.438 8.438 0 4.652-3.786 8.438-8.438 8.438z" />
-                  </svg>
-                  <span>Open Order on WhatsApp ({STORE_OWNER_DISPLAY_PHONE})</span>
-                </a>
-                {placedOrder?.phone && (
-                  <a
-                    href={whatsAppLinks.customerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-6 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-all cursor-pointer"
-                  >
-                    <span>Send Customer Confirmation via WhatsApp</span>
-                  </a>
-                )}
               </div>
             )}
 

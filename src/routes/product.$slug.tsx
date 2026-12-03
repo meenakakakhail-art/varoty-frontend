@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
-import { getProduct, products, formatPrice, fetchProductBySlug } from "@/lib/products";
+import { formatPrice, fetchProductBySlug } from "@/lib/products";
+import { useProducts } from "@/hooks/useProducts";
 import { useShop } from "@/lib/shop-store";
 import { ProductCard } from "@/components/site/ProductCard";
 import {
@@ -42,12 +43,27 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
-  const { addToCart } = useShop();
+  const { product: loaderProduct } = Route.useLoaderData();
+  const { products: liveProducts } = useProducts();
+  const product = liveProducts.find((p) => p.slug === loaderProduct.slug) ?? loaderProduct;
+  const { addToCart, getRemainingStock } = useShop();
   const firstAvailable = product.sizes.find((s) => !s.soldOut) ?? product.sizes[0]!;
   const [size, setSize] = useState(firstAvailable.ml);
   const [qty, setQty] = useState(1);
   const selected = product.sizes.find((s) => s.ml === size) ?? firstAvailable;
+  const remainingStock = getRemainingStock(product.slug);
+  const isSoldOut =
+    (product.stock != null && product.stock <= 0) ||
+    remainingStock <= 0 ||
+    Boolean(selected.soldOut);
+
+  useEffect(() => {
+    if (remainingStock > 0 && qty > remainingStock) {
+      setQty(remainingStock);
+    } else if (remainingStock <= 0) {
+      setQty(1);
+    }
+  }, [remainingStock, qty]);
 
   return (
     <>
@@ -122,8 +138,9 @@ function ProductPage() {
                 <span className="w-10 text-center text-sm">{qty}</span>
                 <button
                   aria-label="Increase quantity"
-                  className="px-4 py-3.5 sm:py-4 hover:text-gold"
-                  onClick={() => setQty(qty + 1)}
+                  disabled={isSoldOut || qty >= remainingStock}
+                  className="px-4 py-3.5 sm:py-4 hover:text-gold disabled:opacity-30 disabled:cursor-not-allowed"
+                  onClick={() => setQty(Math.min(remainingStock, qty + 1))}
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -131,13 +148,18 @@ function ProductPage() {
 
               <motion.button
                 whileTap={{ scale: 0.98 }}
-                disabled={selected!.soldOut}
+                disabled={isSoldOut}
                 onClick={() => addToCart(product.slug, size, qty)}
                 className="flex-1 bg-gold py-3.5 sm:py-4 label text-white transition-colors duration-500 hover:bg-black disabled:cursor-not-allowed disabled:opacity-40 text-center"
               >
-                {selected!.soldOut ? "Sold Out" : "Add to Bag"}
+                {isSoldOut ? "Sold Out" : "Add to Bag"}
               </motion.button>
             </div>
+            {!isSoldOut && product.stock != null && remainingStock <= 10 && (
+              <p className="mt-2.5 text-xs font-mono text-gold">
+                Only {remainingStock} bottle{remainingStock === 1 ? "" : "s"} remaining in stock
+              </p>
+            )}
 
             <Accordion type="single" collapsible className="mt-12 border-t border-hairline">
               {[
@@ -177,7 +199,7 @@ function ProductPage() {
         <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">
           <h2 className="display text-2xl sm:text-3xl tracking-[0.08em]">YOU MAY ALSO WEAR</h2>
           <div className="mt-8 sm:mt-12 max-w-[1240px] mx-auto grid gap-3.5 sm:gap-5 md:gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {products
+            {liveProducts
               .filter((p) => p.slug !== product.slug)
               .slice(0, 4)
               .map((p, i) => (

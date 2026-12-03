@@ -383,6 +383,28 @@ export const deleteAdminProduct = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+export const updateAdminProductStock = createServerFn({ method: "POST" })
+  .middleware([requireAdminAuth])
+  .inputValidator((data: unknown) => z.object({ id: z.string(), stock: z.number().int().min(0) }).parse(data))
+  .handler(async ({ data, context }) => {
+    const supabase = context?.supabase || (await getSupabase());
+    const { data: updated, error } = await (supabase
+      .from("products") as any)
+      .update({
+        stock: data.stock,
+        sold_out: data.stock <= 0,
+      })
+      .eq("id", data.id)
+      .select("id, stock, sold_out")
+      .single();
+
+    if (error) {
+      console.error("Error updating product stock:", error);
+      throw new Error(error.message);
+    }
+    return updated;
+  });
+
 // ---------------------------------------------------------------------------
 // 3. Coupons Management Functions (Guarded by requireAdminAuth)
 // ---------------------------------------------------------------------------
