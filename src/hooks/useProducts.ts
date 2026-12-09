@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { fetchAllActiveProducts, products as staticProducts, type Product } from "@/lib/products";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 /**
  * useProducts — VAROTY
@@ -33,17 +33,24 @@ export function useProducts() {
     load(false);
 
     // 1. Supabase Realtime subscription for live updates from any admin session
-    const channelName = `public:products-live-${Math.random().toString(36).slice(2, 10)}`;
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "products" },
-        () => {
-          load(true);
-        },
-      )
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    if (isSupabaseConfigured()) {
+      try {
+        const channelName = `public:products-live-${Math.random().toString(36).slice(2, 10)}`;
+        channel = supabase
+          .channel(channelName)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "products" },
+            () => {
+              load(true);
+            },
+          )
+          .subscribe();
+      } catch (err) {
+        console.warn("Could not subscribe to Supabase products channel:", err);
+      }
+    }
 
     // 2. Same-browser instant sync via BroadcastChannel + custom window event
     const onLocalUpdate = () => load(true);
@@ -69,7 +76,9 @@ export function useProducts() {
     document.addEventListener("visibilitychange", onVisibilityOrFocus);
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
       window.removeEventListener("varoty:products-updated", onLocalUpdate);
       window.removeEventListener("focus", onVisibilityOrFocus);
       document.removeEventListener("visibilitychange", onVisibilityOrFocus);

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Reveal } from "@/components/site/Reveal";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { PackageCheck, Clock, User, ArrowRight, Lock } from "lucide-react";
 import { AccountPageSkeleton } from "@/components/shared/Skeleton";
 
@@ -26,6 +26,11 @@ function AccountPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setLoading(false);
+      return;
+    }
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser({ email: session.user.email ?? null, id: session.user.id });

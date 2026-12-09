@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="obsidian" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#1A1611" />
+      <stop offset="65%" stop-color="#0B0A08" />
+      <stop offset="100%" stop-color="#050505" />
+    </radialGradient>
+    <linearGradient id="champagneGold" x1="14%" y1="8%" x2="86%" y2="92%">
+      <stop offset="0%" stop-color="#F0D8A3" />
+      <stop offset="45%" stop-color="#C19552" />
+      <stop offset="100%" stop-color="#8C682C" />
+    </linearGradient>
+    <linearGradient id="frameGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8B675" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#926F34" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#C19552" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep obsidian badge -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#obsidian)" />
+
+  <!-- Architectural chamfered flacon frame -->
+  <path
+    d="M 14 5 L 50 5 L 59 14 L 59 50 L 50 59 L 14 59 L 5 50 L 5 14 Z"
+    fill="none"
+    stroke="url(#frameGold)"
+    stroke-width="1.35"
+  />
+
+  <!-- Crest facet diamond -->
+  <path d="M 32 10.5 L 34.4 13.0 L 32 15.5 L 29.6 13.0 Z" fill="url(#champagneGold)" />
+
+  <!-- Sculpted high-contrast serif V monogram -->
+  <path
+    fill="url(#champagneGold)"
+    d="M 15.2 20.5
+       L 26.8 20.5
+       L 26.8 22.3
+       Q 24.4 22.5 24.7 24.0
+       L 32.8 44.6
+       L 42.3 24.0
+       Q 42.6 22.5 39.9 22.3
+       L 39.9 20.5
+       L 48.8 20.5
+       L 48.8 22.3
+       Q 46.2 22.5 45.4 24.3
+       L 33.0 51.4
+       L 31.0 51.4
+       L 18.4 24.3
+       Q 17.6 22.5 15.2 22.3
+       Z"
+  />
+</svg>

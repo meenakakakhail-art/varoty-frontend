@@ -1,8 +1,8 @@
 import { createFileRoute, Outlet, useLocation, useNavigate, Link, useRouterState } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { verifyAdminStatus } from "@/lib/admin-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutFrontendAdmin, verifyAdminStatus } from "@/lib/admin-auth";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { useAdminMobileMenu } from "@/lib/admin-mobile-menu";
 import { useAdminSidebar } from "@/lib/admin-sidebar";
 import { 
@@ -128,6 +128,21 @@ function AdminLayout() {
   useEffect(() => {
     let mounted = true;
 
+    if (!isSupabaseConfigured()) {
+      verifyAdminStatus().then((status) => {
+        if (!mounted) return;
+        setIsAdmin(status.isAdmin);
+        setUserEmail(status.email || null);
+        setCheckingAuth(false);
+        if (!status.isAdmin && !isLoginPage) {
+          navigate({ to: "/234admin234/login" });
+        }
+      });
+      return () => {
+        mounted = false;
+      };
+    }
+
     async function checkAuth() {
       if (isLoginPage) {
         setCheckingAuth(false);
@@ -187,7 +202,10 @@ function AdminLayout() {
   const handleSignOut = async () => {
     try {
       closeMobileMenu();
-      await supabase.auth.signOut();
+      signOutFrontendAdmin();
+      if (isSupabaseConfigured()) {
+        await supabase.auth.signOut();
+      }
       toast.success("Signed out of staff portal");
       navigate({ to: "/234admin234/login" });
     } catch (e: any) {

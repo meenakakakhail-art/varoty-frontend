@@ -23,7 +23,8 @@ import {
   Receipt,
   LayoutDashboard
 } from "lucide-react";
-import { formatPrice } from "@/lib/products";
+import { formatPrice, products as staticProducts } from "@/lib/products";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { toast } from "sonner";
 
 import { AdminDashboardSkeleton } from "@/components/shared/Skeleton";
@@ -41,6 +42,25 @@ function AdminDashboardOverview() {
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchStats = async () => {
+    if (!isSupabaseConfigured()) {
+      setStats({
+        totalRevenue: 0,
+        totalOrders: 0,
+        pendingOrders: 0,
+        deliveredOrders: 0,
+        totalProducts: staticProducts.length,
+        lowStockProducts: staticProducts.filter((p) => (p.stock ?? 100) < 15).length,
+        totalCustomers: 0,
+        recentOrders: [],
+        last7Days: [],
+        last30Days: [],
+        last12Months: [],
+      });
+      setLoading(false);
+      setRefreshing(false);
+      return;
+    }
+
     try {
       const data = await getAdminDashboardStats();
       setStats(data);

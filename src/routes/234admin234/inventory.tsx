@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { TableSkeleton } from "@/components/shared/TableSkeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -115,17 +115,24 @@ function InventoryPage() {
   useEffect(() => {
     load(false);
 
-    const channelName = `admin:inventory-live-${Math.random().toString(36).slice(2, 10)}`;
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "products" },
-        () => {
-          load(true);
-        },
-      )
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    if (isSupabaseConfigured()) {
+      try {
+        const channelName = `admin:inventory-live-${Math.random().toString(36).slice(2, 10)}`;
+        channel = supabase
+          .channel(channelName)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "products" },
+            () => {
+              load(true);
+            },
+          )
+          .subscribe();
+      } catch (err) {
+        console.warn("Could not subscribe to inventory channel:", err);
+      }
+    }
 
     const onLocalUpdate = () => load(true);
     window.addEventListener("varoty:products-updated", onLocalUpdate);
@@ -141,7 +148,9 @@ function InventoryPage() {
     }
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
       window.removeEventListener("varoty:products-updated", onLocalUpdate);
       bc?.close();
     };

@@ -1,4 +1,50 @@
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+
+const FRONTEND_ADMIN_EMAIL = "admin@varoty.com";
+const FRONTEND_ADMIN_PASSWORD = "admin1242";
+const LOCAL_ADMIN_STORAGE_KEY = "varoty_frontend_admin_session";
+
+export function getLocalAdminSession(): { email: string } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LOCAL_ADMIN_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { email?: unknown; authenticated?: unknown };
+    if (parsed.authenticated === true && typeof parsed.email === "string") {
+      return { email: parsed.email };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function signInWithFrontendAdmin(email: string, password: string): boolean {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail !== FRONTEND_ADMIN_EMAIL || password !== FRONTEND_ADMIN_PASSWORD) {
+    return false;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(
+        LOCAL_ADMIN_STORAGE_KEY,
+        JSON.stringify({ email: FRONTEND_ADMIN_EMAIL, authenticated: true }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  return true;
+}
+
+export function signOutFrontendAdmin(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LOCAL_ADMIN_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export type AdminProfile = {
   id: string;
@@ -12,6 +58,14 @@ export type AdminProfile = {
  * Check if the currently authenticated user in Supabase has the 'admin' role.
  */
 export async function verifyAdminStatus(): Promise<{ isAdmin: boolean; email?: string | null | undefined; userId?: string | undefined }> {
+  if (!isSupabaseConfigured()) {
+    const localSession = getLocalAdminSession();
+    if (localSession) {
+      return { isAdmin: true, email: localSession.email, userId: "frontend-admin" };
+    }
+    return { isAdmin: false };
+  }
+
   try {
     let { data: { user }, error: userError } = await supabase.auth.getUser();
     
