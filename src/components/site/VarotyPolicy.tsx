@@ -15,7 +15,7 @@ import {
 
 export function VarotyPolicy() {
   return (
-    <section id="policy" className="relative bg-white py-16 sm:py-24 md:py-36 overflow-hidden">
+    <section id="policy" className="relative bg-white py-10 sm:py-12 md:py-14 overflow-hidden">
       {/* Decorative ambient background */}
       <div
         aria-hidden
@@ -28,7 +28,7 @@ export function VarotyPolicy() {
 
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10 relative z-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-hairline pb-6 sm:pb-10 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-hairline pb-4 sm:pb-6 gap-4">
           <div>
             <p className="label text-champagne">Our Commitments & Terms</p>
             <h2 className="display mt-3 text-2xl sm:text-4xl lg:text-[4vw] leading-tight">
@@ -45,7 +45,7 @@ export function VarotyPolicy() {
         </div>
 
         {/* Quick Highlights Strip */}
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div className="rounded-xl border border-hairline bg-mist/40 p-5 flex items-center gap-4">
             <div className="h-10 w-10 shrink-0 rounded-lg bg-gold/10 text-gold flex items-center justify-center">
               <Truck className="h-5 w-5" />
@@ -78,14 +78,14 @@ export function VarotyPolicy() {
         </div>
 
         {/* Detailed Policy Sections */}
-        <div className="mt-14 grid gap-8 lg:grid-cols-2">
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {/* 1. SHIPPING & DELIVERY POLICY */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col justify-between rounded-2xl border border-hairline bg-mist/30 p-7 md:p-10 transition-all duration-500 hover:border-gold/30 hover:bg-white hover:shadow-xl hover:shadow-gold/5"
+            className="flex flex-col justify-between rounded-2xl border border-hairline bg-mist/30 p-5 md:p-7 transition-all duration-500 hover:border-gold/30 hover:bg-white hover:shadow-xl hover:shadow-gold/5"
           >
             <div>
               <div className="flex items-center gap-3">
@@ -256,7 +256,7 @@ export function VarotyPolicy() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, delay: 0.3 }}
-          className="mt-12 sm:mt-16 rounded-2xl bg-black p-6 sm:p-8 md:p-12 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 grain"
+          className="mt-6 sm:mt-8 rounded-2xl bg-black p-5 sm:p-6 md:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 grain"
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
             <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold border border-gold/30">

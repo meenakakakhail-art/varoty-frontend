@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Bottle3D } from "./Bottle3D";
 import { MagneticButton } from "./MagneticButton";
-import hero from "@/assets/valentino.png";
+import hero from "@/assets/valentino100.png";
 
 const headline = ["A SCENT", "THAT BECOMES", "AN IDENTITY."];
 
@@ -27,7 +27,7 @@ export function Hero3D() {
         }}
       />
 
-      <div className="relative mx-auto grid min-h-[100svh] max-w-[1600px] items-center gap-8 px-4 pb-16 pt-24 sm:px-5 sm:pb-24 sm:pt-32 md:px-10 lg:grid-cols-[1fr_0.9fr] lg:pt-24">
+      <div className="relative mx-auto grid min-h-[100svh] max-w-[1600px] items-center gap-6 px-4 pb-10 pt-20 sm:px-5 sm:pb-12 sm:pt-24 md:px-10 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
         <motion.div style={{ y: textY, opacity: fade }} className="relative z-10">
           <motion.p
             className="label text-champagne"
@@ -80,7 +80,7 @@ export function Hero3D() {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative h-[32vh] sm:h-[42vh] lg:h-[65vh] flex items-center justify-center"
+          className="relative h-[30vh] sm:h-[38vh] lg:h-[58vh] flex items-center justify-center"
         >
           <Bottle3D src={hero} alt="valentinobg" priority particles={12} className="h-full w-full" />
         </motion.div>

@@ -4,7 +4,15 @@ import { formatPrice, type Product, cardImages } from "@/lib/products";
 import { useShop } from "@/lib/shop-store";
 import { cn } from "@/lib/utils";
 
-export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+export function ProductCard({
+  product,
+  index = 0,
+  compact = false,
+}: {
+  product: Product;
+  index?: number;
+  compact?: boolean;
+}) {
   const { addToCart, getRemainingStock } = useShop();
   const remainingStock = getRemainingStock(product.slug);
   const soldOut =
@@ -28,7 +36,12 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         className="relative block overflow-hidden bg-black"
       >
         {/* Full-width aspect-ratio (4:5) container flush with card borders */}
-        <div className="relative w-full aspect-[4/5] overflow-hidden bg-black flex items-center justify-center">
+        <div
+          className={cn(
+            "relative w-full overflow-hidden bg-black flex items-center justify-center",
+            compact ? "aspect-square max-h-[290px]" : "aspect-[4/5]",
+          )}
+        >
           <div
             className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 z-10 pointer-events-none"
             style={{ background: "radial-gradient(60% 50% at 50% 60%, #926F3422, transparent 70%)" }}
@@ -47,7 +60,12 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         )}
       </Link>
 
-      <div className="p-3 sm:p-4 bg-black flex flex-col justify-between flex-1 border-t border-hairline/60">
+      <div
+        className={cn(
+          "bg-black flex flex-col justify-between flex-1 border-t border-hairline/60",
+          compact ? "p-2.5 sm:p-3.5" : "p-3 sm:p-4",
+        )}
+      >
         <div>
           {/* Product Name */}
           <Link
