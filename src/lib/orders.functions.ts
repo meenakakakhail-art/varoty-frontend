@@ -172,7 +172,7 @@ async function sendWhatsAppMessage(params: {
 }
 
 export const placeOrder = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => orderSchema.parse(data))
+  .validator((data: unknown) => orderSchema.parse(data))
   .handler(async ({ data }) => {
     const subtotal = data.subtotal ?? data.items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const discount = data.discount ?? 0;

@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { fetchOrderForTracking, normalizeOrderStatus, type TrackedOrder, type OrderStatus } from "@/lib/order-tracking";
 import { formatPrice } from "@/lib/products";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 
 const TIMELINE_STEPS: {
@@ -120,31 +120,38 @@ export function OrderTracker() {
     if (!trackedOrder?.id) return;
 
     // 1. Supabase Postgres Realtime Channel
-    const channel = supabase
-      .channel(`order-live-${trackedOrder.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `id=eq.${trackedOrder.id}`,
-        },
-        (payload) => {
-          const newStatus = payload.new ? (payload.new as any).status : null;
-          if (newStatus) {
-            const normalized = normalizeOrderStatus(newStatus);
-            setTrackedOrder((prev) => {
-              if (!prev) return null;
-              if (prev.status !== normalized) {
-                toast.success(`Live Update: Order status changed to ${normalized}`);
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    if (isSupabaseConfigured()) {
+      try {
+        channel = supabase
+          .channel(`order-live-${trackedOrder.id}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "UPDATE",
+              schema: "public",
+              table: "orders",
+              filter: `id=eq.${trackedOrder.id}`,
+            },
+            (payload) => {
+              const newStatus = payload.new ? (payload.new as any).status : null;
+              if (newStatus) {
+                const normalized = normalizeOrderStatus(newStatus);
+                setTrackedOrder((prev) => {
+                  if (!prev) return null;
+                  if (prev.status !== normalized) {
+                    toast.success(`Live Update: Order status changed to ${normalized}`);
+                  }
+                  return { ...prev, status: normalized, rawStatus: newStatus };
+                });
               }
-              return { ...prev, status: normalized, rawStatus: newStatus };
-            });
-          }
-        }
-      )
-      .subscribe();
+            }
+          )
+          .subscribe();
+      } catch (err) {
+        console.warn("Could not subscribe to Supabase order channel:", err);
+      }
+    }
 
     // 2. High-frequency background polling fallback (every 8s) to ensure instant updates
     const interval = setInterval(() => {
@@ -152,7 +159,9 @@ export function OrderTracker() {
     }, 8000);
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
       clearInterval(interval);
     };
   }, [trackedOrder?.id, trackedOrder?.status, trackedOrder?.orderNumber, contact]);

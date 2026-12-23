@@ -356,7 +356,7 @@ export function BespokeOrderForm() {
         `🌿 *Top Notes:* ${topNotes.join(", ") || "Custom Blend"}\n` +
         `🌸 *Heart Notes:* ${heartNotes.join(", ") || "Custom Blend"}\n` +
         `🪵 *Base Notes:* ${baseNotes.join(", ") || "Custom Blend"}\n` +
-        `💰 *Estimated Total:* PKR ${price.toLocaleString("en-PK")}\n` +
+        `💰 *Estimated Total:* PKR ${total.toLocaleString("en-PK")}\n` +
         `📦 *Payment Method:* Cash on Delivery (COD)\n` +
         (specialInstructions.trim() ? `📝 *Special Instructions:* ${specialInstructions.trim()}\n` : "") +
         `━━━━━━━━━━━━━━━━━━━━━\n` +

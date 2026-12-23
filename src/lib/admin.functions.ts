@@ -231,7 +231,7 @@ export const getAdminProducts = createServerFn({ method: "GET" })
 
 export const getAdminProductById = createServerFn({ method: "GET" })
   .middleware([requireAdminAuth])
-  .inputValidator((id: string) => id)
+  .validator((id: string) => id)
   .handler(async ({ data: id, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -299,7 +299,7 @@ export type ProductFormInput = z.infer<typeof productSchema>;
 
 export const createAdminProduct = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((data: unknown) => productSchema.parse(data))
+  .validator((data: unknown) => productSchema.parse(data))
   .handler(async ({ data, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const { id, ...insertData } = data;
@@ -335,7 +335,7 @@ export const createAdminProduct = createServerFn({ method: "POST" })
 
 export const updateAdminProduct = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((data: unknown) => productSchema.extend({ id: z.string() }).parse(data))
+  .validator((data: unknown) => productSchema.extend({ id: z.string() }).parse(data))
   .handler(async ({ data, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const { id, ...updateData } = data;
@@ -372,7 +372,7 @@ export const updateAdminProduct = createServerFn({ method: "POST" })
 
 export const deleteAdminProduct = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((id: string) => id)
+  .validator((id: string) => id)
   .handler(async ({ data: id, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const { error } = await supabase.from("products").delete().eq("id", id);
@@ -385,7 +385,7 @@ export const deleteAdminProduct = createServerFn({ method: "POST" })
 
 export const updateAdminProductStock = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((data: unknown) => z.object({ id: z.string(), stock: z.number().int().min(0) }).parse(data))
+  .validator((data: unknown) => z.object({ id: z.string(), stock: z.number().int().min(0) }).parse(data))
   .handler(async ({ data, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const { data: updated, error } = await (supabase
@@ -440,7 +440,7 @@ export type CouponFormInput = z.infer<typeof couponSchema>;
 
 export const saveAdminCoupon = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((data: unknown) => couponSchema.parse(data))
+  .validator((data: unknown) => couponSchema.parse(data))
   .handler(async ({ data, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     if (data.id) {
@@ -483,7 +483,7 @@ export const saveAdminCoupon = createServerFn({ method: "POST" })
 
 export const deleteAdminCoupon = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((id: string) => id)
+  .validator((id: string) => id)
   .handler(async ({ data: id, context }) => {
     const supabase = context?.supabase || (await getSupabase());
     const { error } = await supabase.from("coupons").delete().eq("id", id);
@@ -513,7 +513,7 @@ export const getAdminOrders = createServerFn({ method: "GET" })
 
 export const updateAdminOrderStatus = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((data: { id: string; status: string }) => data)
+  .validator((data: { id: string; status: string }) => data)
   .handler(async ({ data, context }) => {
     let supabase = await getSupabase().catch(() => null);
     if (!supabase) {
@@ -539,7 +539,7 @@ export const updateAdminOrderStatus = createServerFn({ method: "POST" })
 
 export const deleteAdminOrder = createServerFn({ method: "POST" })
   .middleware([requireAdminAuth])
-  .inputValidator((id: string) => id)
+  .validator((id: string) => id)
   .handler(async ({ data: id, context }) => {
     let supabase = await getSupabase().catch(() => null);
     if (!supabase) {

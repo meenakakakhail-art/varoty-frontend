@@ -12,7 +12,7 @@ import graceCard from "@/assets/cards/grace2-100.jpg";
 import vividCard from "@/assets/cards/vivid2-100.jpg";
 import brownleatherCard from "@/assets/cards/brownleather2-50.jpg";
 import cowboyCard from "@/assets/cards/cowboy2-50.jpg";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 export type Size = { ml: number; price: number; soldOut?: boolean };
 
@@ -282,6 +282,9 @@ export function mapDbRowToProduct(row: any): Product {
 }
 
 export async function fetchAllActiveProducts(): Promise<Product[]> {
+  if (!isSupabaseConfigured()) {
+    return products;
+  }
   try {
     const { data, error } = await supabase
       .from("products")
@@ -300,6 +303,9 @@ export async function fetchAllActiveProducts(): Promise<Product[]> {
 }
 
 export async function fetchProductBySlug(slug: string): Promise<Product | undefined> {
+  if (!isSupabaseConfigured()) {
+    return products.find((p) => p.slug === slug);
+  }
   try {
     const { data, error } = await supabase
       .from("products")

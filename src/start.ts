@@ -1,7 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -25,7 +25,42 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+const safeAttachSupabaseAuth = createMiddleware({ type: "function" }).client(
+  async ({ next }) => {
+    if (!isSupabaseConfigured()) {
+      return next();
+    }
+
+    let {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session) {
+      const nowInSeconds = Math.floor(Date.now() / 1000);
+      const isExpiredOrExpiring = session.expires_at
+        ? session.expires_at - 60 <= nowInSeconds
+        : false;
+
+      if (isExpiredOrExpiring) {
+        try {
+          const { data: refreshed, error } = await supabase.auth.refreshSession();
+          if (!error && refreshed?.session) {
+            session = refreshed.session;
+          }
+        } catch (e) {
+          console.warn("[safeAttachSupabaseAuth] Proactive session refresh failed:", e);
+        }
+      }
+    }
+
+    const token = session?.access_token;
+    return next({
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  },
+);
+
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [safeAttachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

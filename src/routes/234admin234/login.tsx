@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { verifyAdminStatus } from "@/lib/admin-auth";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { signInWithFrontendAdmin, verifyAdminStatus } from "@/lib/admin-auth";
 import { ShieldCheck, Lock, Mail, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -47,6 +47,15 @@ function AdminLoginPage() {
 
   useEffect(() => {
     async function checkExisting() {
+      if (!isSupabaseConfigured()) {
+        const { isAdmin } = await verifyAdminStatus();
+        if (isAdmin) {
+          navigate({ to: "/234admin234" });
+          return;
+        }
+        setInitialChecking(false);
+        return;
+      }
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         const { isAdmin } = await verifyAdminStatus();
@@ -73,6 +82,18 @@ function AdminLoginPage() {
 
     setLoading(true);
     try {
+      if (!isSupabaseConfigured()) {
+        const ok = signInWithFrontendAdmin(email, password);
+        if (!ok) {
+          throw new Error("Invalid email or password");
+        }
+        setFailedAttempts(0);
+        setLockoutUntil(null);
+        toast.success("Welcome to VAROTY Admin Panel");
+        navigate({ to: "/234admin234" });
+        return;
+      }
+
       const normalizedEmail = email.trim().toLowerCase();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
@@ -209,10 +230,14 @@ function AdminLoginPage() {
         {/* Note about credentials */}
         <div className="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
           <p className="text-[11px] text-white/50">
-            Protected by Supabase Role-Based Access Control.
+            {isSupabaseConfigured()
+              ? "Protected by Supabase Role-Based Access Control."
+              : "Frontend Admin Portal Access."}
           </p>
           <p className="text-[10px] text-[#D4AF37]/70 font-mono">
-            Requires 'admin' status in profiles table.
+            {isSupabaseConfigured()
+              ? "Requires 'admin' status in profiles table."
+              : "Authorized VAROTY administrator session."}
           </p>
         </div>
       </div>
