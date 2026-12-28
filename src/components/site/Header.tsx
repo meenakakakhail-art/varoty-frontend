@@ -32,6 +32,16 @@ export function Header() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // Close mobile menu on Escape key
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
@@ -61,13 +71,13 @@ export function Header() {
               : "border-b bg-white",
         )}
       >
-        <div className="mx-auto flex h-[64px] sm:h-[74px] w-full max-w-[1800px] items-center justify-between px-4 sm:px-6 md:px-12">
+        <div className="mx-auto flex h-[64px] sm:h-[74px] w-full max-w-[1800px] items-center justify-between px-3 sm:px-6 md:px-12">
           {/* Left Brand Logo & Navigation */}
-          <div className="flex items-center gap-8 lg:gap-12">
+          <div className="flex items-center gap-6 lg:gap-12 min-w-0">
             <Link
               to="/"
               className={cn(
-                "display text-[22px] sm:text-[28px] md:text-[32px] font-bold tracking-[0.24em] transition-colors duration-500",
+                "display text-[19px] sm:text-[28px] md:text-[32px] font-bold tracking-[0.16em] sm:tracking-[0.24em] transition-colors duration-500 whitespace-nowrap",
                 light ? "text-white" : "text-ink",
               )}
             >
@@ -130,7 +140,10 @@ export function Header() {
 
             {/* Mobile hamburger */}
             <button
+              type="button"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
               onClick={() => setMobileOpen((v) => !v)}
               className="lg:hidden hover:text-champagne transition-colors p-2 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
             >
@@ -162,11 +175,13 @@ export function Header() {
 
             {/* Menu panel */}
             <motion.nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile navigation"
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-[64px] sm:top-[74px] bg-white border-b shadow-xl shadow-black/10"
+              className="absolute inset-x-0 top-[64px] sm:top-[74px] max-h-[calc(100svh-64px)] sm:max-h-[calc(100svh-74px)] overflow-y-auto bg-white border-b shadow-xl shadow-black/10"
             >
               <div className="flex flex-col px-6 py-6 space-y-1">
                 {nav.map((item, i) => (

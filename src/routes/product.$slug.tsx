@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
-import { formatPrice, fetchProductBySlug } from "@/lib/products";
+import { formatPrice, fetchProductBySlug, getProductImageForSize } from "@/lib/products";
 import { useProducts } from "@/hooks/useProducts";
 import { useShop } from "@/lib/shop-store";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -71,8 +71,8 @@ function ProductPage() {
         <div className="mx-auto grid max-w-[1600px] gap-8 sm:gap-14 px-4 sm:px-5 py-8 sm:py-16 md:px-10 lg:grid-cols-2 lg:py-24 lg:items-start">
           <div className="relative flex items-start justify-center lg:sticky lg:top-24">
             <img
-              src={product.image}
-              alt={product.name}
+              src={getProductImageForSize(product, size, false)}
+              alt={`${product.name} ${size}ml`}
               className="w-full max-w-[480px] max-h-[540px] h-auto object-contain object-center"
             />
           </div>

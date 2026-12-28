@@ -9,7 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -17,10 +17,17 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ShopProvider } from "@/lib/shop-store";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { CartDrawer } from "@/components/site/CartDrawer";
-import { SearchOverlay } from "@/components/site/SearchOverlay";
-import { CustomCursor } from "@/components/site/CustomCursor";
 import { FloatingSidebar } from "@/components/site/FloatingSidebar";
+
+const CartDrawer = lazy(() =>
+  import("@/components/site/CartDrawer").then((m) => ({ default: m.CartDrawer })),
+);
+const SearchOverlay = lazy(() =>
+  import("@/components/site/SearchOverlay").then((m) => ({ default: m.SearchOverlay })),
+);
+const CustomCursor = lazy(() =>
+  import("@/components/site/CustomCursor").then((m) => ({ default: m.CustomCursor })),
+);
 
 function NotFoundComponent() {
   return (
@@ -145,7 +152,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ShopProvider>
-        {!isAdminRoute && <CustomCursor />}
+        {!isAdminRoute && (
+          <Suspense fallback={null}>
+            <CustomCursor />
+          </Suspense>
+        )}
         {!isAdminRoute && <Header />}
         {!isAdminRoute && <FloatingSidebar />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
@@ -153,8 +164,12 @@ function RootComponent() {
           <Outlet />
         </main>
         {!isAdminRoute && <Footer />}
-        {!isAdminRoute && <CartDrawer />}
-        {!isAdminRoute && <SearchOverlay />}
+        {!isAdminRoute && (
+          <Suspense fallback={null}>
+            <CartDrawer />
+            <SearchOverlay />
+          </Suspense>
+        )}
         <Toaster position="bottom-right" />
       </ShopProvider>
     </QueryClientProvider>

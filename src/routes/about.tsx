@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Reveal } from "@/components/site/Reveal";
-import adimage from "@/assets/adimage.jpg";
+import adimage from "@/assets/adimage.webp";
 import { FlaskConical, Leaf, Clock3, Award, Gem, Users } from "lucide-react";
 
 import { AboutPageSkeleton } from "@/components/shared/Skeleton";

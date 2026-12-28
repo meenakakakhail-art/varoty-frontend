@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type Context, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useProducts } from "@/hooks/useProducts";
 import { type Product } from "./products";
@@ -31,7 +31,10 @@ type ShopState = {
   lines: { line: CartLine; product: Product; price: number }[];
 };
 
-const ShopContext = createContext<ShopState | null>(null);
+const SHOP_CONTEXT_KEY = "__varoty_shop_context__";
+const ShopContext: Context<ShopState | null> =
+  ((globalThis as Record<string, unknown>)[SHOP_CONTEXT_KEY] as Context<ShopState | null>) ??
+  ((globalThis as Record<string, unknown>)[SHOP_CONTEXT_KEY] = createContext<ShopState | null>(null));
 
 const priceFor = (product: Product, size: number) =>
   product.sizes.find((s) => s.ml === size)?.price ?? product.price;

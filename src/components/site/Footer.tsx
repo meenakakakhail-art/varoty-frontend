@@ -75,7 +75,7 @@ export function Footer() {
           style={{ background: "linear-gradient(90deg, transparent, #926F34, transparent)" }}
         />
 
-        <p className="display mt-10 sm:mt-14 text-center text-[42px] sm:text-[60px] md:text-[9vw] leading-none tracking-[0.12em] text-white/10">
+        <p className="display mt-10 sm:mt-14 text-center text-[clamp(2.5rem,11vw,9vw)] leading-none tracking-[0.1em] sm:tracking-[0.12em] text-white/10">
           VAROTY
         </p>
 

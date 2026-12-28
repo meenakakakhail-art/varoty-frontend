@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Bottle3D } from "./Bottle3D";
 import { MagneticButton } from "./MagneticButton";
-import hero from "@/assets/valentino100.png";
+import hero from "@/assets/100/valentino100card.webp";
 
 const headline = ["A SCENT", "THAT BECOMES", "AN IDENTITY."];
 
@@ -27,7 +27,7 @@ export function Hero3D() {
         }}
       />
 
-      <div className="relative mx-auto grid min-h-[100svh] max-w-[1600px] items-center gap-6 px-4 pb-10 pt-20 sm:px-5 sm:pb-12 sm:pt-24 md:px-10 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
+      <div className="relative mx-auto grid min-h-[100svh] max-w-[1600px] items-center gap-6 px-4 pb-12 pt-20 sm:px-6 sm:pb-14 sm:pt-24 md:px-10 lg:grid-cols-[1fr_0.9fr] lg:pt-20">
         <motion.div style={{ y: textY, opacity: fade }} className="relative z-10">
           <motion.p
             className="label text-champagne"
@@ -38,7 +38,7 @@ export function Hero3D() {
             The Art of Fragrance
           </motion.p>
 
-          <h1 className="display mt-6 sm:mt-8 text-[28px] xs:text-[32px] sm:text-[54px] lg:text-[6.2vw] leading-[0.96] tracking-[0.02em] text-white">
+          <h1 className="display mt-5 sm:mt-8 text-[clamp(1.75rem,7.2vw,5.25rem)] leading-[0.96] tracking-[0.02em] text-white">
             {headline.map((line, i) => (
               <span key={line} className="block overflow-hidden">
                 <motion.span
@@ -63,7 +63,7 @@ export function Hero3D() {
           </motion.p>
 
           <motion.div
-            className="mt-8 sm:mt-12 flex flex-col xs:flex-row items-stretch gap-3 sm:gap-4"
+            className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.35, duration: 1, ease: [0.22, 1, 0.36, 1] }}
@@ -80,7 +80,7 @@ export function Hero3D() {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative h-[30vh] sm:h-[38vh] lg:h-[58vh] flex items-center justify-center"
+          className="relative h-[30vh] min-h-[210px] sm:h-[38vh] lg:h-[58vh] flex items-center justify-center"
         >
           <Bottle3D src={hero} alt="valentinobg" priority particles={12} className="h-full w-full" />
         </motion.div>

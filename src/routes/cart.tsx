@@ -69,10 +69,10 @@ function CartPage() {
 
                   <div className="flex items-center justify-between w-full sm:w-auto gap-4 sm:gap-6 border-t border-white/5 sm:border-0 pt-3 sm:pt-0">
                     {/* Qty controls */}
-                    <div className="flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                    <div className="flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
                       <button
                         onClick={() => setQty(line.slug, line.size, line.qty - 1)}
-                        className="p-1 text-white/60 hover:text-white"
+                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-white/60 hover:text-white touch-manipulation"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="h-3.5 w-3.5" />
@@ -80,7 +80,7 @@ function CartPage() {
                       <span className="w-8 text-center text-sm font-medium">{line.qty}</span>
                       <button
                         onClick={() => setQty(line.slug, line.size, line.qty + 1)}
-                        className="p-1 text-white/60 hover:text-white"
+                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-white/60 hover:text-white touch-manipulation"
                         aria-label="Increase quantity"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ function CartPage() {
 
                     <button
                       onClick={() => removeLine(line.slug, line.size)}
-                      className="text-white/40 hover:text-red-400 transition-colors p-2"
+                      className="text-white/40 hover:text-red-400 transition-colors p-2.5 min-h-[40px] min-w-[40px] flex items-center justify-center touch-manipulation"
                       aria-label="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />

@@ -1,17 +1,17 @@
-import valentino2 from "@/assets/valentino2-100.jpg";
-import crystal2 from "@/assets/crystal2-100.jpg";
-import darknight2 from "@/assets/darknight2-100.jpg";
-import grace2 from "@/assets/grace2-100.jpg";
-import vivid2 from "@/assets/vivid2-100.jpeg";
-import brownleather2 from "@/assets/brownleather2-50.jpg";
-import cowboy2 from "@/assets/cowboy2-50.jpg";
-import valentinoCard from "@/assets/cards/valentino2-100.jpg";
-import crystalCard from "@/assets/cards/crystal2-100.jpg";
-import darknightCard from "@/assets/cards/darknight2-100.jpg";
-import graceCard from "@/assets/cards/grace2-100.jpg";
-import vividCard from "@/assets/cards/vivid2-100.jpg";
-import brownleatherCard from "@/assets/cards/brownleather2-50.jpg";
-import cowboyCard from "@/assets/cards/cowboy2-50.jpg";
+import brownleather50 from "@/assets/50ml/brownleather50.webp";
+import cowboy50 from "@/assets/50ml/cowboy50.webp";
+import crystal50 from "@/assets/50ml/crystal50.webp";
+import darknight50 from "@/assets/50ml/darknight50.webp";
+import grace50 from "@/assets/50ml/grace50.webp";
+import valentino50 from "@/assets/50ml/valentino50.webp";
+import vivid50 from "@/assets/50ml/vivid50.webp";
+import brownleather100 from "@/assets/100/brownleather100.webp";
+import cowboy100 from "@/assets/100/cowboy100.webp";
+import crystal100 from "@/assets/100/crystal100.webp";
+import darknight100 from "@/assets/100/darknight100.webp";
+import grace100 from "@/assets/100/grace100.webp";
+import valentino100 from "@/assets/100/valentino100.webp";
+import vivid100 from "@/assets/100/vivid100.webp";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 export type Size = { ml: number; price: number; soldOut?: boolean };
@@ -43,24 +43,54 @@ export type Product = {
 };
 
 export const localImages: Record<string, string> = {
-  vivid: vivid2,
-  brownleather: brownleather2,
-  grace: grace2,
-  crystal: crystal2,
-  cowboy: cowboy2,
-  darknight: darknight2,
-  valentino: valentino2,
+  vivid: vivid100,
+  brownleather: brownleather100,
+  grace: grace100,
+  crystal: crystal100,
+  cowboy: cowboy100,
+  darknight: darknight100,
+  valentino: valentino100,
 };
 
 export const cardImages: Record<string, string> = {
-  vivid: vividCard,
-  brownleather: brownleatherCard,
-  grace: graceCard,
-  crystal: crystalCard,
-  cowboy: cowboyCard,
-  darknight: darknightCard,
-  valentino: valentinoCard,
+  vivid: vivid100,
+  brownleather: brownleather100,
+  grace: grace100,
+  crystal: crystal100,
+  cowboy: cowboy100,
+  darknight: darknight100,
+  valentino: valentino100,
 };
+
+export const images50ml: Record<string, string> = {
+  vivid: vivid50,
+  brownleather: brownleather50,
+  grace: grace50,
+  crystal: crystal50,
+  cowboy: cowboy50,
+  darknight: darknight50,
+  valentino: valentino50,
+};
+
+export const images100ml: Record<string, string> = {
+  vivid: vivid100,
+  brownleather: brownleather100,
+  grace: grace100,
+  crystal: crystal100,
+  cowboy: cowboy100,
+  darknight: darknight100,
+  valentino: valentino100,
+};
+
+export function getProductImageForSize(product: Product, sizeMl?: number, useCardDefault = true): string {
+  if (sizeMl === 50 && images50ml[product.slug]) {
+    return images50ml[product.slug]!;
+  }
+  if (sizeMl === 100 && images100ml[product.slug]) {
+    return images100ml[product.slug]!;
+  }
+  return useCardDefault ? (cardImages[product.slug] || product.image) : product.image;
+}
 
 export const products: Product[] = [
   {
@@ -78,7 +108,7 @@ export const products: Product[] = [
     howToWear:
       "Spray on the chest and wrists. The sillage opens boldly and settles into a skin close aromatic finish.",
     price: 4000,
-    image: vivid2,
+    image: vivid100,
     sizes: [
       { ml: 50, price: 2200 },
       { ml: 100, price: 4000 },
@@ -103,7 +133,7 @@ export const products: Product[] = [
       "A bold journey of rich leather, warm amber, and smoky incense, crafted for those who leave a lasting impression.",
     howToWear: "Layer over an unscented balm to extend the amber trail.",
     price: 4000,
-    image: brownleather2,
+    image: brownleather100,
     sizes: [
       { ml: 50, price: 2200 },
       { ml: 100, price: 4000 },
@@ -128,7 +158,7 @@ export const products: Product[] = [
       "A graceful balance of fresh citrus, warm spices, and smooth woods, designed for timeless sophistication.",
     howToWear: "Mist into the air and walk through it for a diffuse, ambient veil.",
     price: 3700,
-    image: grace2,
+    image: grace100,
     sizes: [
       { ml: 50, price: 2000 },
       { ml: 100, price: 3700 },
@@ -153,7 +183,7 @@ export const products: Product[] = [
       "Composed for the house's tenth year. Each flacon is hand-numbered and sealed with a gold thread.",
     howToWear: "One pulse only. This extrait is engineered to project.",
     price: 4000,
-    image: crystal2,
+    image: crystal100,
     sizes: [
       { ml: 50, price: 2200 },
       { ml: 100, price: 4000 },
@@ -177,7 +207,7 @@ export const products: Product[] = [
     story: "A rugged yet refined fragrance inspired by freedom, adventure, and the unmistakable confidence of those who forge their own path.",
     howToWear: "Best on fabric scarves and collars hold the orris beautifully.",
     price: 3700,
-    image: cowboy2,
+    image: cowboy100,
     sizes: [
       { ml: 50, price: 2000 },
       { ml: 100, price: 3700 },
@@ -201,7 +231,7 @@ export const products: Product[] = [
     story: "A mysterious composition of bright citrus, refined woods, and soft leather, created for unforgettable nights.",
     howToWear: "Wear on the nape. It blooms with body heat.",
     price: 3700,
-    image: darknight2,
+    image: darknight100,
     sizes: [
       { ml: 50, price: 2000 },
       { ml: 100, price: 3700 },
@@ -226,7 +256,7 @@ export const products: Product[] = [
       "A vibrant celebration of exotic fruits, delicate florals, and sensual musk effortlessly elegant and irresistibly charming.",
     howToWear: "Apply to pulse points wrists, collarbone, behind the ears for a radiant, long lasting sillage.",
     price: 3700,
-    image: valentino2,
+    image: valentino100,
     sizes: [
       { ml: 50, price: 2000 },
       { ml: 100, price: 3700 },
@@ -240,7 +270,7 @@ export const products: Product[] = [
 ];
 
 export function mapDbRowToProduct(row: any): Product {
-  const fallbackImage = localImages[row.slug] || vivid2;
+  const fallbackImage = localImages[row.slug] || vivid100;
   const image = row.image_url && row.image_url.trim() !== "" ? row.image_url : fallbackImage;
   const sizes = Array.isArray(row.sizes) && row.sizes.length > 0
     ? row.sizes

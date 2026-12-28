@@ -45,25 +45,31 @@ export function Bottle3D({
     setReduced(m.matches);
   }, []);
 
-  useEffect(() => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduced) return;
-    const onMove = (e: PointerEvent) => {
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      mx.set(Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.8))));
-      my.set(Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.8))));
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [mx, my, reduced]);
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    mx.set(Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.8))));
+    my.set(Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.8))));
+  };
+
+  const handlePointerLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   const handleBottleClick = () => {
     setSpinCount((prev) => prev + 1);
   };
 
   return (
-    <div ref={ref} className={cn("bottle-stage relative select-none cursor-pointer", className)}>
+    <div
+      ref={ref}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={cn("bottle-stage relative select-none cursor-pointer", className)}
+    >
       {glow !== "none" && (
         <div
           aria-hidden
@@ -114,6 +120,7 @@ export function Bottle3D({
           animate={{ rotateY: spinCount * 360 }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           draggable={false}
           className="relative z-10 mx-auto max-h-full max-w-full object-contain drop-shadow-[0_45px_60px_rgba(0,0,0,0.55)] cursor-pointer active:scale-95 transition-transform"

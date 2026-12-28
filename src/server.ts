@@ -111,6 +111,17 @@ function withSecurityHeaders(response: Response, request: Request, pathname: str
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
     headers.set("Pragma", "no-cache");
+  } else if (pathname.startsWith("/assets/")) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (
+    request.method === "GET" &&
+    response.status === 200 &&
+    !pathname.startsWith("/_serverFn") &&
+    !pathname.startsWith("/checkout") &&
+    !pathname.startsWith("/cart") &&
+    !pathname.startsWith("/account")
+  ) {
+    headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   }
 
   return new Response(response.body, {

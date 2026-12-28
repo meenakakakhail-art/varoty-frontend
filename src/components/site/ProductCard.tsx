@@ -1,6 +1,7 @@
+import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { formatPrice, type Product, cardImages } from "@/lib/products";
+import { formatPrice, type Product, getProductImageForSize } from "@/lib/products";
 import { useShop } from "@/lib/shop-store";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +15,39 @@ export function ProductCard({
   compact?: boolean;
 }) {
   const { addToCart, getRemainingStock } = useShop();
+  const defaultSize =
+    product.sizes.find((s) => s.ml === 100 && !s.soldOut)?.ml ??
+    product.sizes.find((s) => !s.soldOut)?.ml ??
+    product.sizes[0]?.ml ??
+    100;
+  const [selectedSize, setSelectedSize] = useState<number>(defaultSize);
+
+  useEffect(() => {
+    if (!product.sizes.some((s) => s.ml === selectedSize)) {
+      setSelectedSize(defaultSize);
+    }
+  }, [product.sizes, selectedSize, defaultSize]);
+
+  // Preload alternate size bottle image so switching 50ml/100ml is instantaneous
+  const preloadAlternateSize = () => {
+    if (typeof window === "undefined") return;
+    for (const s of product.sizes) {
+      if (s.ml !== selectedSize) {
+        const img = new Image();
+        img.src = getProductImageForSize(product, s.ml, true);
+      }
+    }
+  };
+
+  const activeSizeObj = product.sizes.find((s) => s.ml === selectedSize) ?? product.sizes[0];
+  const activePrice = activeSizeObj?.price ?? product.price;
   const remainingStock = getRemainingStock(product.slug);
   const soldOut =
     (product.stock != null && product.stock <= 0) ||
     remainingStock <= 0 ||
-    product.sizes.every((s) => s.soldOut);
-  const displayImage = cardImages[product.slug] || product.image;
+    product.sizes.every((s) => s.soldOut) ||
+    Boolean(activeSizeObj?.soldOut);
+  const displayImage = getProductImageForSize(product, selectedSize, true);
 
   return (
     <motion.article
@@ -27,7 +55,9 @@ export function ProductCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.8, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative border border-hairline bg-black transition-colors duration-500 hover:border-champagne overflow-hidden flex flex-col justify-between"
+      onMouseEnter={preloadAlternateSize}
+      onTouchStart={preloadAlternateSize}
+      className="group relative border border-hairline bg-black transition-colors duration-500 hover:border-champagne overflow-hidden flex flex-col justify-between min-w-0"
     >
       <Link
         to="/product/$slug"
@@ -50,6 +80,7 @@ export function ProductCard({
             src={displayImage}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-center block transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
           />
         </div>
@@ -82,15 +113,35 @@ export function ProductCard({
             {product.family}
           </p>
 
-          {/* Product Price & Size */}
-          <div className="mt-1.5 sm:mt-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-0">
+          {/* Product Price & Size Selector */}
+          <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center justify-between gap-1.5">
             <span className="text-xs sm:text-sm md:text-base text-gold font-medium">
-              {formatPrice(product.price)}
+              {formatPrice(activePrice)}
             </span>
             {product.sizes && product.sizes.length > 0 && (
-              <span className="text-[10px] sm:text-xs text-white/40 uppercase">
-                {product.sizes[0]?.ml}ml
-              </span>
+              <div className="flex items-center gap-1">
+                {product.sizes.map((s) => (
+                  <button
+                    key={s.ml}
+                    type="button"
+                    disabled={s.soldOut}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setSelectedSize(s.ml);
+                    }}
+                    className={cn(
+                      "px-2.5 py-1 min-h-[28px] text-[10px] sm:text-xs font-mono uppercase border transition-colors touch-manipulation",
+                      selectedSize === s.ml
+                        ? "border-gold bg-gold text-black font-semibold"
+                        : "border-white/20 text-white/60 hover:border-champagne hover:text-white",
+                      s.soldOut && "opacity-40 cursor-not-allowed line-through",
+                    )}
+                  >
+                    {s.ml}ml
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -99,13 +150,8 @@ export function ProductCard({
         <div className="mt-2.5 sm:mt-3.5">
           <button
             disabled={soldOut}
-            onClick={() =>
-              addToCart(
-                product.slug,
-                product.sizes.find((s) => !s.soldOut)?.ml ?? product.sizes[0]!.ml,
-              )
-            }
-            className="w-full border border-white/20 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium tracking-wider text-white/80 transition-colors duration-300 hover:border-gold hover:bg-gold hover:text-white disabled:cursor-not-allowed disabled:opacity-40 uppercase"
+            onClick={() => addToCart(product.slug, selectedSize)}
+            className="w-full border border-white/20 py-2.5 min-h-[40px] text-[11px] sm:text-xs font-medium tracking-wider text-white/80 transition-colors duration-300 hover:border-gold hover:bg-gold hover:text-white disabled:cursor-not-allowed disabled:opacity-40 uppercase touch-manipulation"
           >
             {soldOut ? "Sold Out" : "Add to Bag"}
           </button>
