@@ -16,7 +16,7 @@ export function SignatureCollection() {
     <section className="relative bg-white py-10 sm:py-12 md:py-14">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <h2 className="display text-2xl sm:text-4xl lg:text-[4vw] leading-tight text-gold">
+          <h2 className="display text-[clamp(1.65rem,3.6vw,3.75rem)] leading-[1.06] text-gold">
             <RevealLines lines={["THE SIGNATURE", "COLLECTION"]} />
           </h2>
         </div>
@@ -49,6 +49,7 @@ export function SignatureCollection() {
                     src={p.image}
                     alt={p.name}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center block transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
                   <span className="absolute bottom-4 left-4 label text-white/70 z-20">

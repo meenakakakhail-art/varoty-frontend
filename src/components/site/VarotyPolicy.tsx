@@ -31,7 +31,7 @@ export function VarotyPolicy() {
         <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-hairline pb-4 sm:pb-6 gap-4">
           <div>
             <p className="label text-champagne">Our Commitments & Terms</p>
-            <h2 className="display mt-3 text-2xl sm:text-4xl lg:text-[4vw] leading-tight">
+            <h2 className="display mt-3 text-[clamp(1.65rem,3.6vw,3.5rem)] leading-[1.06]">
               <RevealLines lines={["VAROTY POLICY"]} />
             </h2>
           </div>

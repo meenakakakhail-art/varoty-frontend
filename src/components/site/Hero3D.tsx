@@ -38,9 +38,9 @@ export function Hero3D() {
             The Art of Fragrance
           </motion.p>
 
-          <h1 className="display mt-5 sm:mt-8 text-[clamp(1.75rem,7.2vw,5.25rem)] leading-[0.96] tracking-[0.02em] text-white">
+          <h1 className="display mt-5 sm:mt-8 text-[clamp(1.9rem,6.5vw,5.25rem)] leading-[1.02] tracking-[0.02em] text-white">
             {headline.map((line, i) => (
-              <span key={line} className="block overflow-hidden">
+              <span key={line} className="block overflow-hidden pb-[0.04em]">
                 <motion.span
                   className="block"
                   initial={{ y: "110%" }}
@@ -54,7 +54,7 @@ export function Hero3D() {
           </h1>
 
           <motion.p
-            className="mt-5 sm:mt-8 max-w-md text-sm sm:text-base leading-relaxed text-white/60"
+            className="mt-5 sm:mt-8 max-w-md text-sm sm:text-base leading-relaxed text-white/75"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.15, duration: 1 }}

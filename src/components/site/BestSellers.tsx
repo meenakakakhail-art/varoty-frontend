@@ -15,7 +15,7 @@ export function BestSellers() {
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">
         <div className="flex flex-col justify-between gap-2 border-b border-hairline pb-3 sm:pb-4 md:flex-row md:items-end">
           <Reveal>
-            <h2 className="display text-2xl sm:text-3xl lg:text-[3.2vw] leading-tight">
+            <h2 className="display text-[clamp(1.65rem,3.2vw,3.25rem)] leading-[1.06]">
               BEST SELLERS
             </h2>
           </Reveal>

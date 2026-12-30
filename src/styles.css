@@ -130,7 +130,10 @@
 
   html {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    font-synthesis-weight: none;
     overflow-x: clip;
   }
 
@@ -138,6 +141,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
     overflow-x: clip;
     width: 100%;
     min-height: 100svh;
@@ -146,6 +150,7 @@
   img,
   video {
     max-width: 100%;
+    image-rendering: auto;
   }
 
   ::selection {
@@ -158,14 +163,15 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 300;
+    font-weight: 400;
+    font-optical-sizing: auto;
   }
 }
 
 @utility display {
   font-family: var(--font-display);
-  font-weight: 300;
-  line-height: 0.95;
+  font-weight: 400;
+  line-height: 1.02;
   letter-spacing: 0.02em;
 }
 
@@ -218,10 +224,16 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 2;
-    opacity: 0.32;
+    z-index: 0;
+    opacity: 0.12;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+}
+
+@media (max-width: 767px) {
+  .grain::after {
+    opacity: 0.06;
   }
 }
 

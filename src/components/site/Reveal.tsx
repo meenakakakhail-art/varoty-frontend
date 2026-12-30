@@ -29,7 +29,7 @@ export function Reveal({
       variants={variants}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 0.08 }}
     >
       {children}
     </Comp>
@@ -40,13 +40,13 @@ export function RevealLines({ lines, className }: { lines: string[]; className?:
   return (
     <span className={className}>
       {lines.map((line, i) => (
-        <span key={line} className="block overflow-hidden">
+        <span key={line} className="block overflow-hidden pb-[0.06em]">
           <motion.span
             className="block"
-            initial={{ y: "110%" }}
+            initial={{ y: "105%" }}
             whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 1.1, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.9, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
           >
             {line}
           </motion.span>

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero3D } from "@/components/site/Hero3D";
+import { FragranceStory } from "@/components/site/FragranceStory";
 import { SafeBoundary } from "@/components/site/SafeBoundary";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
@@ -9,9 +10,6 @@ const SignatureCollection = lazyWithRetry(() =>
 );
 const BestSellers = lazyWithRetry(() =>
   import("@/components/site/BestSellers").then((m) => ({ default: m.BestSellers })),
-);
-const FragranceStory = lazyWithRetry(() =>
-  import("@/components/site/FragranceStory").then((m) => ({ default: m.FragranceStory })),
 );
 const FragranceNotes = lazyWithRetry(() =>
   import("@/components/site/FragranceNotes").then((m) => ({ default: m.FragranceNotes })),
@@ -55,9 +53,7 @@ function Index() {
         </Suspense>
       </SafeBoundary>
       <SafeBoundary>
-        <Suspense fallback={<div className="min-h-[280px]" />}>
-          <FragranceStory />
-        </Suspense>
+        <FragranceStory />
       </SafeBoundary>
       <SafeBoundary>
         <Suspense fallback={<div className="min-h-[320px]" />}>
