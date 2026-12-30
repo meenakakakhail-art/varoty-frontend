@@ -114,25 +114,39 @@ export function FragranceNotes() {
             <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 stroke-[1.5]" />
           </button>
 
-          {/* Interactive Bottle Stage */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentProduct.slug}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-[22%]"
-            >
-              <Bottle3D
-                src={compositionImages[currentProduct.slug] || currentProduct.image}
-                alt={currentProduct.name}
-                className="h-full"
-                priority
-                particles={8}
-              />
-            </motion.div>
-          </AnimatePresence>
+          {/* Interactive Bottle Stage — keep all images mounted to prevent blink/flash on switch */}
+          <div className="absolute inset-[22%]">
+            {products.map((p, idx) => {
+              const isCurrent = idx === productIndex;
+              const imgSrc = compositionImages[p.slug] || p.image;
+              return (
+                <div
+                  key={p.slug}
+                  aria-hidden={!isCurrent}
+                  className={cn(
+                    "absolute inset-0 transition-[opacity,transform] duration-300 ease-out will-change-[opacity,transform]",
+                    isCurrent
+                      ? "opacity-100 scale-100 z-10 pointer-events-auto"
+                      : "opacity-0 scale-95 z-0 pointer-events-none",
+                  )}
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                  }}
+                >
+                  <Bottle3D
+                    src={imgSrc}
+                    alt={p.name}
+                    className="h-full"
+                    priority
+                    decoding="sync"
+                    glow={isCurrent ? "gold" : "none"}
+                    particles={isCurrent ? 8 : 0}
+                  />
+                </div>
+              );
+            })}
+          </div>
 
           {/* Dynamic Notes mapped around bottle */}
           {currentNotes.map((n, i) => {
@@ -229,38 +243,65 @@ export function FragranceNotes() {
         <div className="sm:hidden mt-8">
           <div className="relative flex items-center justify-center py-2">
             <button
+              type="button"
               onClick={handlePrev}
               aria-label="Previous product notes"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-black/80 text-champagne backdrop-blur-md active:scale-95 transition-all"
+              className="relative z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-black/80 text-champagne backdrop-blur-md active:scale-95 transition-all touch-manipulation"
             >
               <ChevronLeft className="h-5 w-5 stroke-[1.5]" />
             </button>
 
-            <div className="mx-2 h-60 w-40 flex items-center justify-center">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentProduct.slug + "-mob"}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.25 }}
-                  className="h-full w-full"
-                >
-                  <Bottle3D
-                    src={compositionImages[currentProduct.slug] || currentProduct.image}
-                    alt={currentProduct.name}
-                    className="h-full"
-                    priority
-                    particles={4}
-                  />
-                </motion.div>
-              </AnimatePresence>
+            <div className="relative mx-2 h-56 w-40 max-w-[calc(100vw-8rem)] flex items-center justify-center">
+                    {/* Single persistent gold glow behind stacked bottles */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          "radial-gradient(50% 45% at 50% 48%, #926F3470 0%, #926F3418 45%, transparent 72%)",
+                      }}
+                    />
+                    {/* Keep all mobile images permanently mounted & GPU-decoded for zero-blink cross-fade */}
+                    {products.map((p, idx) => {
+                      const isCurrent = idx === productIndex;
+                      const imgSrc = compositionImages[p.slug] || p.image;
+                      return (
+                        <img
+                          key={p.slug + "-mob"}
+                          src={imgSrc}
+                          alt={p.name}
+                          aria-hidden={!isCurrent}
+                          loading="eager"
+                          decoding="sync"
+                          fetchPriority={isCurrent ? "high" : "auto"}
+                          draggable={false}
+                          className={cn(
+                            "absolute inset-0 m-auto h-full w-full object-contain select-none transition-opacity duration-300 ease-out will-change-[opacity]",
+                            isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none",
+                          )}
+                          style={{
+                            backfaceVisibility: "hidden",
+                            WebkitBackfaceVisibility: "hidden",
+                            transform: "translateZ(0)",
+                          }}
+                        />
+              );
+              })}
+              {/* Subtle ground shadow */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-[15%] bottom-1 h-4 rounded-[50%] blur-lg"
+                style={{
+                  background: "radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.65), transparent)",
+                }}
+              />
             </div>
 
             <button
+              type="button"
               onClick={handleNext}
               aria-label="Next product notes"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-black/80 text-champagne backdrop-blur-md active:scale-95 transition-all"
+              className="relative z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-black/80 text-champagne backdrop-blur-md active:scale-95 transition-all touch-manipulation"
             >
               <ChevronRight className="h-5 w-5 stroke-[1.5]" />
             </button>

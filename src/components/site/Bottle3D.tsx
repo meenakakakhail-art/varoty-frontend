@@ -15,6 +15,7 @@ export function Bottle3D({
   drag = false,
   priority = false,
   particles = 0,
+  decoding = "async",
 }: {
   src: string;
   alt: string;
@@ -23,9 +24,11 @@ export function Bottle3D({
   drag?: boolean;
   priority?: boolean;
   particles?: number;
+  decoding?: "sync" | "async";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(false);
+  const [canHover, setCanHover] = useState(false);
   const [spinCount, setSpinCount] = useState(0);
 
   const mx = useMotionValue(0);
@@ -39,14 +42,20 @@ export function Bottle3D({
   const rotY = useSpring(useTransform(mx, [-1, 1], [-20, 20]), { stiffness: 110, damping: 18 });
   const rotX = useSpring(useTransform(my, [-1, 1], [15, -15]), { stiffness: 110, damping: 18 });
   const shine = useTransform(mx, [-1, 1], ["15%", "85%"]);
+  const shineBackground = useTransform(
+    shine,
+    (v) => `radial-gradient(30% 40% at ${v} 30%, rgba(255,246,222,0.55), transparent 70%)`,
+  );
 
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const h = window.matchMedia("(hover: hover) and (pointer: fine)");
     setReduced(m.matches);
+    setCanHover(h.matches);
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced) return;
+    if (reduced || !canHover) return;
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -63,12 +72,14 @@ export function Bottle3D({
     setSpinCount((prev) => prev + 1);
   };
 
+  const enableParallax = !reduced && canHover;
+
   return (
     <div
       ref={ref}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={cn("bottle-stage relative select-none cursor-pointer", className)}
+      className={cn("bottle-stage relative select-none cursor-pointer touch-manipulation", className)}
     >
       {glow !== "none" && (
         <div
@@ -103,41 +114,46 @@ export function Bottle3D({
       <motion.div
         className="relative h-full w-full flex items-center justify-center"
         style={{
-          x: reduced ? 0 : moveX,
-          y: reduced ? 0 : moveY,
-          rotateY: reduced ? 0 : rotY,
-          rotateX: reduced ? 0 : rotX,
-          transformStyle: "preserve-3d",
+          x: enableParallax ? moveX : 0,
+          y: enableParallax ? moveY : 0,
+          rotateY: enableParallax ? rotY : 0,
+          rotateX: enableParallax ? rotX : 0,
+          transformStyle: enableParallax ? "preserve-3d" : "flat",
         }}
         drag={drag ? "x" : false}
         dragElastic={0.12}
         dragConstraints={{ left: 0, right: 0 }}
       >
-        <motion.img
-          src={src}
-          alt={alt}
-          onClick={handleBottleClick}
-          animate={{ rotateY: spinCount * 360 }}
-          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
-          draggable={false}
-          className="relative z-10 mx-auto max-h-full max-w-full object-contain drop-shadow-[0_45px_60px_rgba(0,0,0,0.55)] cursor-pointer active:scale-95 transition-transform"
+        {/* Separate float wrapper so CSS animation never fights Framer Motion rotateY */}
+        <div
+          className="relative h-full w-full flex items-center justify-center"
           style={{ animation: reduced ? undefined : "float-slow 7s ease-in-out infinite" }}
-        />
-        {/* metallic sweep */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-20 mix-blend-overlay"
-          style={{
-            background: useTransform(
-              shine,
-              (v) =>
-                `radial-gradient(30% 40% at ${v} 30%, rgba(255,246,222,0.55), transparent 70%)`,
-            ),
-          }}
-        />
+        >
+          <motion.img
+            src={src}
+            alt={alt}
+            onClick={handleBottleClick}
+            animate={{ rotateY: spinCount * 360 }}
+            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding={decoding}
+            draggable={false}
+            className="relative z-10 mx-auto max-h-full max-w-full object-contain drop-shadow-[0_45px_60px_rgba(0,0,0,0.55)] cursor-pointer active:scale-95 transition-transform"
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+            }}
+          />
+        </div>
+        {/* metallic sweep (pointer devices only to prevent mobile Safari flicker) */}
+        {enableParallax && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-20 mix-blend-overlay"
+            style={{ background: shineBackground }}
+          />
+        )}
       </motion.div>
 
       {/* contact shadow + reflection */}
