@@ -71,6 +71,8 @@ export function FragranceNotes() {
     }));
   }, [currentProduct]);
 
+  if (!currentProduct) return null;
+
   return (
     <section className="relative overflow-hidden bg-black py-10 sm:py-12 grain md:py-14">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-5 md:px-10">

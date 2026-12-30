@@ -127,6 +127,10 @@ function AdminLayout() {
 
   useEffect(() => {
     let mounted = true;
+    if (isLoginPage) {
+      setCheckingAuth(false);
+      return;
+    }
 
     if (!isSupabaseConfigured()) {
       verifyAdminStatus().then((status) => {
@@ -134,7 +138,7 @@ function AdminLayout() {
         setIsAdmin(status.isAdmin);
         setUserEmail(status.email || null);
         setCheckingAuth(false);
-        if (!status.isAdmin && !isLoginPage) {
+        if (!status.isAdmin) {
           navigate({ to: "/234admin234/login" });
         }
       });
@@ -144,13 +148,8 @@ function AdminLayout() {
     }
 
     async function checkAuth() {
-      if (isLoginPage) {
-        setCheckingAuth(false);
-        return;
-      }
-
       let { data: { session } } = await supabase.auth.getSession();
-      
+
       if (session) {
         const isExpiring = session.expires_at ? (session.expires_at * 1000 <= Date.now() + 60000) : false;
         if (isExpiring) {
@@ -182,14 +181,14 @@ function AdminLayout() {
       }
     }
 
-    checkAuth();
+    void checkAuth();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session && !isLoginPage) {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!session) {
         setIsAdmin(false);
         navigate({ to: "/234admin234/login" });
-      } else if (session) {
-        checkAuth();
+      } else if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "TOKEN_REFRESHED") {
+        void checkAuth();
       }
     });
 
@@ -197,7 +196,7 @@ function AdminLayout() {
       mounted = false;
       authListener.subscription.unsubscribe();
     };
-  }, [location.pathname, isLoginPage, navigate]);
+  }, [isLoginPage, navigate]);
 
   const handleSignOut = async () => {
     try {

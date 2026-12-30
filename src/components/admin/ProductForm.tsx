@@ -171,7 +171,16 @@ export function ProductForm({ initialData, isEditing = false }: ProductFormProps
         toast.success(`Product "${name}" created successfully`);
       }
 
-      notifyProductsUpdated();
+      notifyProductsUpdated({
+        id: initialData?.id,
+        slug: payload.slug,
+        stock: payload.stock,
+        sold_out: payload.sold_out,
+        best_seller: payload.best_seller,
+        new_arrival: payload.new_arrival,
+        price: payload.price,
+        image_url: payload.image_url,
+      });
       router.navigate({ to: "/234admin234/products" });
     } catch (err: any) {
       console.error(err);

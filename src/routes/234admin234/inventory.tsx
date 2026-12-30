@@ -59,15 +59,23 @@ const STATUS_LABELS: Record<string, string> = {
 
 import { AdminInventorySkeleton } from "@/components/shared/Skeleton";
 
+let cachedInventory: InventoryProduct[] | null = null;
+
 function InventoryPage() {
-  const [products, setProducts] = useState<InventoryProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<InventoryProduct[]>(cachedInventory ?? []);
+  const [loading, setLoading] = useState(!cachedInventory);
   const [error, setError] = useState<string | null>(null);
-  const [draftStock, setDraftStock] = useState<Record<string, number>>({});
+  const [draftStock, setDraftStock] = useState<Record<string, number>>(() => {
+    const initial: Record<string, number> = {};
+    for (const item of cachedInventory ?? []) {
+      initial[item.id] = item.stock ?? 0;
+    }
+    return initial;
+  });
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const load = async (silent = false) => {
-    if (!silent) setLoading(true);
+    if (!silent && !cachedInventory) setLoading(true);
     setError(null);
     try {
       const { data, error: dbError } = await supabase
@@ -77,6 +85,7 @@ function InventoryPage() {
 
       if (dbError) throw dbError;
       const list = (data as InventoryProduct[]) ?? [];
+      cachedInventory = list;
       setProducts(list);
       const drafts: Record<string, number> = {};
       for (const item of list) {
@@ -86,7 +95,7 @@ function InventoryPage() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to load inventory";
       setError(msg);
-      if (!silent) toast.error("Failed to load inventory data");
+      if (!silent && !cachedInventory) toast.error("Failed to load inventory data");
     } finally {
       if (!silent) setLoading(false);
     }
@@ -94,17 +103,39 @@ function InventoryPage() {
 
   const handleSaveStock = async (product: InventoryProduct) => {
     const nextStock = Math.max(0, Math.floor(Number(draftStock[product.id] ?? 0)));
+    const prevProducts = products;
+    const optimisticPatch = {
+      id: product.id,
+      slug: product.slug,
+      stock: nextStock,
+      sold_out: nextStock <= 0,
+    };
+
+    // Optimistic UI update + immediate storefront broadcast (<50ms)
     setSavingId(product.id);
+    setProducts((prev) => {
+      const next = prev.map((p) =>
+        p.id === product.id ? { ...p, stock: nextStock, sold_out: nextStock <= 0 } : p,
+      );
+      cachedInventory = next;
+      return next;
+    });
+    notifyProductsUpdated(optimisticPatch);
+
     try {
       await updateAdminProductStock({ data: { id: product.id, stock: nextStock } });
-      setProducts((prev) =>
-        prev.map((p) =>
-          p.id === product.id ? { ...p, stock: nextStock, sold_out: nextStock <= 0 } : p,
-        ),
-      );
-      notifyProductsUpdated();
+      notifyProductsUpdated(optimisticPatch);
       toast.success(`Updated "${product.name}" stock to ${nextStock} bottle(s)`);
     } catch (err: unknown) {
+      // Roll back on failure
+      cachedInventory = prevProducts;
+      setProducts(prevProducts);
+      notifyProductsUpdated({
+        id: product.id,
+        slug: product.slug,
+        stock: product.stock ?? 0,
+        sold_out: Boolean(product.sold_out),
+      });
       const msg = err instanceof Error ? err.message : "Failed to update stock";
       toast.error(msg);
     } finally {

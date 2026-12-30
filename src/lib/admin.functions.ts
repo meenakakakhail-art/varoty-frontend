@@ -18,22 +18,12 @@ export const getAdminDashboardStats = createServerFn({ method: "GET" })
     try {
       const supabase = context?.supabase || (await getSupabase());
 
-      // Fetch orders
-      const { data: orders } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      // Fetch products
-      const { data: products } = await supabase
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      // Fetch coupons count
-      const { count: couponsCount } = await supabase
-        .from("coupons")
-        .select("*", { count: "exact", head: true });
+      // Fetch orders, products, and coupons count in parallel for fast dashboard load
+      const [{ data: orders }, { data: products }, { count: couponsCount }] = await Promise.all([
+        supabase.from("orders").select("*").order("created_at", { ascending: false }),
+        supabase.from("products").select("*").order("created_at", { ascending: false }),
+        supabase.from("coupons").select("*", { count: "exact", head: true }),
+      ]);
 
       const orderList = orders || [];
       const productList = products || [];

@@ -1,20 +1,22 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero3D } from "@/components/site/Hero3D";
+import { SafeBoundary } from "@/components/site/SafeBoundary";
+import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
-const SignatureCollection = lazy(() =>
+const SignatureCollection = lazyWithRetry(() =>
   import("@/components/site/SignatureCollection").then((m) => ({ default: m.SignatureCollection })),
 );
-const BestSellers = lazy(() =>
+const BestSellers = lazyWithRetry(() =>
   import("@/components/site/BestSellers").then((m) => ({ default: m.BestSellers })),
 );
-const FragranceStory = lazy(() =>
+const FragranceStory = lazyWithRetry(() =>
   import("@/components/site/FragranceStory").then((m) => ({ default: m.FragranceStory })),
 );
-const FragranceNotes = lazy(() =>
+const FragranceNotes = lazyWithRetry(() =>
   import("@/components/site/FragranceNotes").then((m) => ({ default: m.FragranceNotes })),
 );
-const VarotyPolicy = lazy(() =>
+const VarotyPolicy = lazyWithRetry(() =>
   import("@/components/site/VarotyPolicy").then((m) => ({ default: m.VarotyPolicy })),
 );
 
@@ -42,13 +44,31 @@ function Index() {
     <>
       <h1 className="sr-only">VAROTY — luxury fragrance house</h1>
       <Hero3D />
-      <Suspense fallback={<div className="min-h-[320px]" />}>
-        <SignatureCollection />
-        <BestSellers />
-        <FragranceStory />
-        <FragranceNotes />
-        <VarotyPolicy />
-      </Suspense>
+      <SafeBoundary>
+        <Suspense fallback={<div className="min-h-[320px]" />}>
+          <SignatureCollection />
+        </Suspense>
+      </SafeBoundary>
+      <SafeBoundary>
+        <Suspense fallback={<div className="min-h-[240px]" />}>
+          <BestSellers />
+        </Suspense>
+      </SafeBoundary>
+      <SafeBoundary>
+        <Suspense fallback={<div className="min-h-[280px]" />}>
+          <FragranceStory />
+        </Suspense>
+      </SafeBoundary>
+      <SafeBoundary>
+        <Suspense fallback={<div className="min-h-[320px]" />}>
+          <FragranceNotes />
+        </Suspense>
+      </SafeBoundary>
+      <SafeBoundary>
+        <Suspense fallback={<div className="min-h-[240px]" />}>
+          <VarotyPolicy />
+        </Suspense>
+      </SafeBoundary>
     </>
   );
 }

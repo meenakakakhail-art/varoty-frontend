@@ -36,14 +36,16 @@ export const Route = createFileRoute("/234admin234/")({
   component: AdminDashboardOverview,
 });
 
+let cachedDashboardStats: any = null;
+
 function AdminDashboardOverview() {
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<any>(cachedDashboardStats);
+  const [loading, setLoading] = useState(!cachedDashboardStats);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchStats = async () => {
     if (!isSupabaseConfigured()) {
-      setStats({
+      const fallbackStats = {
         totalRevenue: 0,
         totalOrders: 0,
         pendingOrders: 0,
@@ -55,7 +57,9 @@ function AdminDashboardOverview() {
         last7Days: [],
         last30Days: [],
         last12Months: [],
-      });
+      };
+      cachedDashboardStats = fallbackStats;
+      setStats(fallbackStats);
       setLoading(false);
       setRefreshing(false);
       return;
@@ -63,10 +67,13 @@ function AdminDashboardOverview() {
 
     try {
       const data = await getAdminDashboardStats();
+      cachedDashboardStats = data;
       setStats(data);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to load dashboard data");
+      if (!cachedDashboardStats) {
+        toast.error("Failed to load dashboard data");
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);

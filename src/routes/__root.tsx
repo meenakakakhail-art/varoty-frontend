@@ -9,23 +9,25 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { isChunkLoadError, lazyWithRetry } from "@/lib/lazy-with-retry";
+import { SafeBoundary } from "@/components/site/SafeBoundary";
 import { ShopProvider } from "@/lib/shop-store";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { FloatingSidebar } from "@/components/site/FloatingSidebar";
 
-const CartDrawer = lazy(() =>
+const CartDrawer = lazyWithRetry(() =>
   import("@/components/site/CartDrawer").then((m) => ({ default: m.CartDrawer })),
 );
-const SearchOverlay = lazy(() =>
+const SearchOverlay = lazyWithRetry(() =>
   import("@/components/site/SearchOverlay").then((m) => ({ default: m.SearchOverlay })),
 );
-const CustomCursor = lazy(() =>
+const CustomCursor = lazyWithRetry(() =>
   import("@/components/site/CustomCursor").then((m) => ({ default: m.CustomCursor })),
 );
 
@@ -70,6 +72,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (isChunkLoadError(error) && typeof window !== "undefined") {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
@@ -153,9 +159,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ShopProvider>
         {!isAdminRoute && (
-          <Suspense fallback={null}>
-            <CustomCursor />
-          </Suspense>
+          <SafeBoundary silent>
+            <Suspense fallback={null}>
+              <CustomCursor />
+            </Suspense>
+          </SafeBoundary>
         )}
         {!isAdminRoute && <Header />}
         {!isAdminRoute && <FloatingSidebar />}
@@ -165,10 +173,12 @@ function RootComponent() {
         </main>
         {!isAdminRoute && <Footer />}
         {!isAdminRoute && (
-          <Suspense fallback={null}>
-            <CartDrawer />
-            <SearchOverlay />
-          </Suspense>
+          <SafeBoundary silent>
+            <Suspense fallback={null}>
+              <CartDrawer />
+              <SearchOverlay />
+            </Suspense>
+          </SafeBoundary>
         )}
         <Toaster position="bottom-right" />
       </ShopProvider>

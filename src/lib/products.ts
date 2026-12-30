@@ -354,13 +354,26 @@ export async function fetchProductBySlug(slug: string): Promise<Product | undefi
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 
-export function notifyProductsUpdated() {
+export type ProductSyncPatch = {
+  id?: string | undefined;
+  slug?: string | undefined;
+  stock?: number | undefined;
+  sold_out?: boolean | undefined;
+  best_seller?: boolean | undefined;
+  new_arrival?: boolean | undefined;
+  price?: number | undefined;
+  image_url?: string | null | undefined;
+  deleted?: boolean | undefined;
+};
+
+export function notifyProductsUpdated(patch?: ProductSyncPatch) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event("varoty:products-updated"));
+  const message = { type: "updated", ts: Date.now(), ...(patch ? { patch } : {}) };
+  window.dispatchEvent(new CustomEvent("varoty:products-updated", { detail: patch }));
   if (typeof BroadcastChannel !== "undefined") {
     try {
       const ch = new BroadcastChannel("varoty-products");
-      ch.postMessage({ type: "updated", ts: Date.now() });
+      ch.postMessage(message);
       ch.close();
     } catch {
       // Ignore BroadcastChannel errors

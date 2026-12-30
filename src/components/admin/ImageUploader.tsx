@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
-import { Upload, Link as LinkIcon, Image as ImageIcon, X, Check } from "lucide-react";
+import { Upload, Link as LinkIcon, Image as ImageIcon, X, Check, Loader2 } from "lucide-react";
 import { localImages } from "@/lib/products";
+import { toast } from "sonner";
 
 interface ImageUploaderProps {
   value?: string | null;
@@ -8,33 +9,116 @@ interface ImageUploaderProps {
   label?: string;
 }
 
+const MAX_DIMENSION = 900;
+const WEBP_QUALITY = 0.82;
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+async function compressImageToWebP(file: File): Promise<{ dataUrl: string; outputBytes: number }> {
+  // Fast path: small already-WebP files (< 120 KB) don't need re-encoding
+  if (file.type === "image/webp" && file.size <= 120 * 1024) {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("Failed to read image"));
+      reader.readAsDataURL(file);
+    });
+    return { dataUrl, outputBytes: file.size };
+  }
+
+  const bitmap = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not decode image"));
+    };
+    img.src = url;
+  });
+
+  const srcW = bitmap.naturalWidth || bitmap.width;
+  const srcH = bitmap.naturalHeight || bitmap.height;
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(srcW, srcH, 1));
+  const targetW = Math.max(1, Math.round(srcW * scale));
+  const targetH = Math.max(1, Math.round(srcH * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Canvas context unavailable");
+  }
+  ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+  let dataUrl = canvas.toDataURL("image/webp", WEBP_QUALITY);
+  if (!dataUrl.startsWith("data:image/webp")) {
+    dataUrl = canvas.toDataURL("image/jpeg", WEBP_QUALITY);
+  }
+
+  const base64Length = dataUrl.length - (dataUrl.indexOf(",") + 1);
+  const outputBytes = Math.round((base64Length * 3) / 4);
+  return { dataUrl, outputBytes };
+}
+
 export function ImageUploader({ value, onChange, label = "Product Image" }: ImageUploaderProps) {
   const [tab, setTab] = useState<"upload" | "url" | "presets">("upload");
   const [urlInput, setUrlInput] = useState(value || "");
+  const [processing, setProcessing] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [lastSavings, setLastSavings] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      alert("Please upload a valid image file (PNG, JPEG, WebP).");
+      toast.error("Please upload a valid image file (PNG, JPEG, WebP).");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        onChange(result);
+    setProcessing(true);
+    try {
+      const { dataUrl, outputBytes } = await compressImageToWebP(file);
+      onChange(dataUrl);
+      setLastSavings(`${formatBytes(file.size)} → ${formatBytes(outputBytes)} WebP`);
+    } catch (err) {
+      console.error("Image compression failed:", err);
+      toast.error("Failed to optimize image. Please try another file.");
+    } finally {
+      setProcessing(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
       }
-    };
-    reader.readAsDataURL(file);
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      void processFile(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void processFile(file);
+    }
   };
 
   const handleUrlSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (urlInput.trim()) {
+      setLastSavings(null);
       onChange(urlInput.trim());
     }
   };
@@ -42,6 +126,7 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
   const handlePresetSelect = (presetKey: string) => {
     const imgUrl = localImages[presetKey];
     if (imgUrl) {
+      setLastSavings(null);
       onChange(imgUrl);
     }
   };
@@ -55,7 +140,10 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
         {value && (
           <button
             type="button"
-            onClick={() => onChange("")}
+            onClick={() => {
+              setLastSavings(null);
+              onChange("");
+            }}
             className="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 transition-colors"
           >
             <X className="w-3 h-3" />
@@ -71,6 +159,7 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
             <img
               src={value}
               alt="Preview"
+              decoding="async"
               className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
@@ -79,6 +168,12 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
                 <ImageIcon className="w-6 h-6" />
               </div>
               <p className="text-xs text-white/40">No image selected</p>
+            </div>
+          )}
+          {processing && (
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-[#D4AF37]">
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span className="text-[10px] font-mono uppercase tracking-wider">Optimizing…</span>
             </div>
           )}
         </div>
@@ -128,8 +223,18 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
           {/* Upload Dropzone */}
           {tab === "upload" && (
             <div
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-white/20 hover:border-[#D4AF37]/50 rounded-2xl p-6 text-center cursor-pointer transition-all bg-white/[0.02] hover:bg-white/[0.04]"
+              onClick={() => !processing && fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+                dragging
+                  ? "border-[#D4AF37] bg-[#D4AF37]/10"
+                  : "border-white/20 hover:border-[#D4AF37]/50 bg-white/[0.02] hover:bg-white/[0.04]"
+              }`}
             >
               <input
                 ref={fileInputRef}
@@ -138,9 +243,22 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <Upload className="w-8 h-8 text-[#D4AF37] mx-auto mb-2" />
-              <p className="text-sm text-white font-medium">Click or drag image to upload</p>
-              <p className="text-xs text-white/40 mt-1">PNG, JPG, WebP up to 10MB</p>
+              {processing ? (
+                <Loader2 className="w-8 h-8 text-[#D4AF37] mx-auto mb-2 animate-spin" />
+              ) : (
+                <Upload className="w-8 h-8 text-[#D4AF37] mx-auto mb-2" />
+              )}
+              <p className="text-sm text-white font-medium">
+                {processing ? "Compressing to fast WebP…" : "Click or drag image to upload"}
+              </p>
+              <p className="text-xs text-white/40 mt-1">
+                Auto-optimized to WebP (max 900px) for instant loading
+              </p>
+              {lastSavings && (
+                <p className="text-[11px] font-mono text-emerald-400 mt-2">
+                  Ready in &lt;1s: {lastSavings}
+                </p>
+              )}
             </div>
           )}
 
@@ -150,7 +268,7 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
               <div className="flex gap-2">
                 <input
                   type="url"
-                  placeholder="https://example.com/fragrance.png"
+                  placeholder="https://example.com/fragrance.webp"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#D4AF37]"
@@ -184,7 +302,7 @@ export function ImageUploader({ value, onChange, label = "Product Image" }: Imag
                         : "border-white/10 bg-white/5 hover:border-white/30"
                     }`}
                   >
-                    <img src={img} alt={key} className="w-full h-full object-contain" />
+                    <img src={img} alt={key} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                     {isSelected && (
                       <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#D4AF37] text-black flex items-center justify-center">
                         <Check className="w-3 h-3 stroke-[3]" />

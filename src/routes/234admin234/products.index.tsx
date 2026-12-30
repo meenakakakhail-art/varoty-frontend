@@ -26,29 +26,53 @@ export const Route = createFileRoute("/234admin234/products/")({
   component: AdminProductsPage,
 });
 
+let cachedAdminProducts: any[] | null = null;
+
 function AdminProductsPage() {
   const navigate = useNavigate();
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<any[]>(cachedAdminProducts ?? []);
+  const [loading, setLoading] = useState(!cachedAdminProducts);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const fetchProductsList = async () => {
+  const fetchProductsList = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent && !cachedAdminProducts) setLoading(true);
       const data = await getAdminProducts();
-      setProducts(data || []);
+      const list = data || [];
+      cachedAdminProducts = list;
+      setProducts(list);
     } catch (err: any) {
       console.error("Failed to load products:", err);
-      toast.error(err.message || "Failed to load products");
+      if (!silent && !cachedAdminProducts) {
+        toast.error(err.message || "Failed to load products");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchProductsList();
+    void fetchProductsList(Boolean(cachedAdminProducts));
+
+    const onLocalUpdate = () => void fetchProductsList(true);
+    window.addEventListener("varoty:products-updated", onLocalUpdate);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        bc = new BroadcastChannel("varoty-products");
+        bc.onmessage = () => void fetchProductsList(true);
+      } catch {
+        // Ignore BroadcastChannel errors
+      }
+    }
+
+    return () => {
+      window.removeEventListener("varoty:products-updated", onLocalUpdate);
+      bc?.close();
+    };
   }, []);
 
   if (loading) {
@@ -64,8 +88,12 @@ function AdminProductsPage() {
     try {
       await deleteAdminProduct({ data: id });
       toast.success(`Product "${name}" deleted`);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      notifyProductsUpdated();
+      setProducts((prev) => {
+        const next = prev.filter((p) => p.id !== id);
+        cachedAdminProducts = next;
+        return next;
+      });
+      notifyProductsUpdated({ id, deleted: true });
     } catch (err: any) {
       toast.error(err.message || "Failed to delete product");
     } finally {
@@ -196,7 +224,7 @@ function AdminProductsPage() {
                           <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-xl bg-black border border-white/10 overflow-hidden flex items-center justify-center shrink-0 p-1">
                               {img ? (
-                                <img src={img} alt={p.name} className="w-full h-full object-contain" />
+                                <img src={img} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                               ) : (
                                 <Package className="w-5 h-5 text-white/20" />
                               )}
